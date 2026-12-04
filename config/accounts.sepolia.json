@@ -1,0 +1,10 @@
+{
+  "_note": "Throwaway testnet addresses generated locally. Private keys live only in .env.",
+  "deployer": "0x7C51250F246705dF49d8dABd6ad142cD2F891FEe",
+  "owner": "0x401ec8E2FcdDE1E0d06688a6232c7bf02Bf965cF",
+  "underwriter": "0x491BfC7712033C307c8da99D1968b6749470fEAA",
+  "challenger": "0x79E1CdE9Bdf1875BE34085642862c19f79a4a2EE",
+  "buyer": "0x965fB62b278691b13D4A56d791F2b069fe30786C",
+  "seller": "0x7d29FDb5B6333785827Fa6c5A7b8bCd9fc44F6B3",
+  "competingLender": "0x7a49CFDeAC5665Ba37073dcc6034D0e652b3dA5C"
+}
