@@ -1,0 +1,18 @@
+# secrets
+.env
+.env.*
+!.env.example
+# node
+node_modules/
+dist/
+.next/
+# foundry
+out/
+cache/
+contracts/out/
+contracts/cache/
+broadcast/
+contracts/broadcast/
+# misc
+*.log
+.DS_Store
