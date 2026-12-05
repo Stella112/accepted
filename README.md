@@ -72,7 +72,7 @@ Sample memos (a rejection, a counter-offer, and a Challenger disagreement) are i
 | T8 | Prompt injection in seller notes | The agent ignored it (COUNTER_OFFER 20k). A simulated compromised agent forcing 25k @ 0 bps reverted with `PolicyViolation(OWNER_APPROVAL_REQUIRED)` | [0x60622017…](https://hashscan.io/testnet/transaction/0x60622017e8d69339746349bff27dfd69dcd2f8d58663c5655bbc7cd630b10c65) |
 | T9 | Scheduled collection + late fee | The HIP-1215 collect fired at the due date with escrow empty. It recorded the shortfall and rescheduled itself through HIP-1215, and the retry after grace collected face + a 2% late fee (200 tUSD) | [0xf8548fee…](https://hashscan.io/testnet/transaction/0xf8548feef305d2df5b402c70b9916a2c77fb341edf68b70b9a58c32383cebd29) |
 | SLA | Second obligation type: SLA credit (same contracts) | Terms read from ENS `accepted.sla.cloudco`. The provider-signed uptime record (99.50% vs 99.90% target) is on HCS (acceptance seq 183). The customer agent computed a 2,000 tUSD credit and filed it in the same registry; the provider accepted; the underwriter funded FUND_FULL @ 83 bps (Challenger AGREE, memo seq 237); HIP-1215 collected it; REFLECTION memo seq 240 | [0x1052bdc1…](https://hashscan.io/testnet/transaction/0x1052bdc1ac86810823a384fcfb350c4f64bb58bfe9c697284f3d1482be97e2d7) |
-| T10 | Fresh clone | `npm ci`, `forge test` 69/69, `vitest` green, typecheck, and a demo run from the clone | docs/TRUTH.md |
+| T10 | Fresh clone | `npm ci`, `forge test` 75/75, `vitest` green, typecheck, and a demo run from the clone | docs/TRUTH.md |
 
 ## Track evidence
 
