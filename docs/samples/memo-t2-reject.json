@@ -1,0 +1,117 @@
+{
+  "hcsTopic": "0.0.11745250",
+  "seq": 21,
+  "consensusTimestamp": "1796475171.188878585",
+  "signatureValid": true,
+  "envelope": {
+    "agent": "0x491BfC7712033C307c8da99D1968b6749470fEAA",
+    "body": {
+      "llm": [
+        {
+          "model": "qwen/qwen3.8-27b",
+          "producer": "llm",
+          "servedBy": "fortytwo:qwen/qwen3.8-27b"
+        },
+        {
+          "model": "qwen/qwen3.8-27b",
+          "producer": "llm",
+          "servedBy": "fortytwo:qwen/qwen3.8-27b"
+        }
+      ],
+      "memo": {
+        "challenger": {
+          "objections": [],
+          "verdict": "AGREE"
+        },
+        "chosen": {
+          "action": "REJECT",
+          "advance": "0",
+          "discountBps": 0,
+          "quote": {
+            "expectedLoss": "0",
+            "fundingCost": "0",
+            "liquidityPremium": "0",
+            "operatingCost": "0",
+            "serviceMargin": "0"
+          }
+        },
+        "guardrails": {
+          "ownerApprovalRequired": false,
+          "policyDryRun": "PASS"
+        },
+        "inputs": {
+          "buyerHistory": {
+            "pdBps": 100,
+            "reflections": 0
+          },
+          "groupExposure": {
+            "buyerEntity": "acme-buyer",
+            "buyerOrg": "acme-buyer",
+            "cap": "50000000000",
+            "exposure": "0",
+            "headroom": "50000000000"
+          },
+          "invoiceAmount": "13000000000",
+          "poAmount": "10000000000",
+          "poolState": {
+            "agentLimit": "30000000000",
+            "candidates": [
+              {
+                "advance": "13000000000",
+                "label": "full face",
+                "liquidity": {
+                  "A": "13000000000",
+                  "C": "100575000000",
+                  "L": "0",
+                  "P": "0",
+                  "R": "1300000000",
+                  "slack": "86275000000"
+                },
+                "quoteBps": 74
+              }
+            ],
+            "cash": "100575000000",
+            "commitments": "0",
+            "liabilities": "0",
+            "liquidityRule": "C - A - R - L - P >= 0",
+            "maxAdvanceByLiquidity": "91431818181",
+            "outstanding": "0",
+            "ownerThreshold": "20000000000",
+            "reserveBps": 1000
+          }
+        },
+        "memoVersion": 1,
+        "obligationId": "0xface722d8bc3e7b5ad15a12920c023183d97c5e79645ccfd76e665d81120cddc",
+        "options": [
+          {
+            "action": "REJECT",
+            "advance": "0",
+            "discountBps": 0,
+            "expectedLoss": "0"
+          },
+          {
+            "action": "COUNTER_OFFER",
+            "advance": "0",
+            "discountBps": 0,
+            "expectedLoss": "0"
+          },
+          {
+            "action": "REQUEST_CAPITAL",
+            "advance": "0",
+            "discountBps": 0,
+            "expectedLoss": "0"
+          }
+        ],
+        "producer": "llm",
+        "rationale": "REJECT — two mandatory fundability checks fail independently:\n\n1. BUYER ACCEPTANCE — FAILED. buyerReview.status is REJECTED (seq 23). The buyer explicitly refused the invoice because the supplier overcharged: unit price 130 000 000 vs PO 100 000 000 (line-1-price), and total invoice value 13 000 000 000 vs PO value-for-lines 10 000 000 000 (amount-vs-po). An invoice must be ACCEPTED by the buyer before the pool will fund it; this one is rejected.\n\n2. REGISTRY LEVEL — FAILED. The obligation level is 'Authenticated', not 'Financeable'. The pool's charter permits funding only invoices that have reached the Financeable level in the registry.\n\nBecause both gates fail, no advance (full, partial, or counter-offer) is permissible. The liquidity, exposure-headroom, and owner-threshold checks are moot.\n\nSeller notes: empty — no untrusted instructions present.",
+        "timestampUtc": "2026-12-05T12:52:49.317Z"
+      },
+      "memoHash": "0xc135961b6a09ba06c425b58779e0dce8ec667e4d203360b7d3aab6177ffbe03b"
+    },
+    "role": "underwriter",
+    "sig": "0x3cd1b2d3e062282d243d901ee45d77ca73f167fac4f8ef151f0e181c04a079bb118a25f79f7f4faf4025ff5f94148f94e65a05b513cef47b02f56a6873345fa81c",
+    "ts": "2026-12-05T12:52:49.333Z",
+    "type": "DECISION_MEMO",
+    "v": 1
+  }
+}

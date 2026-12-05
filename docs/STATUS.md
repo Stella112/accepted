@@ -80,3 +80,15 @@ Failed / blocked:
 - SaucerSwap and Merkle batching were cut.
 Next: Phase 8 (README, ECONOMICS, ARCHITECTURE, FEEDBACK, DEMO_SCRIPT, SUBMISSION_CHECKLIST; record video).
 Hours left to deadline: ~19.5
+
+## 2026-12-05 ~23:00 Lagos
+Done: Phase 8 docs: README (full), docs/ARCHITECTURE.md (with 3 real HCS memo samples in docs/samples/), docs/ECONOMICS.md (pool totals + ledger sums from scripts/phase7/evidence.ts), FEEDBACK.md (Bloxchain), docs/DEMO_SCRIPT.md (5 min), docs/SUBMISSION_CHECKLIST.md (track proof map).
+Verified (with evidence): every number in the docs is taken from docs/TRUTH.md or evidence.ts output. .env was never committed, and no keys are in history. vitest 34/34, typecheck clean.
+Failed / blocked (Maris):
+- Make the repo public.
+- Record the video.
+- Bloxchain feedback form.
+- External payer for non-builder revenue.
+- Ask the organizers about entering both Hedera tracks.
+Next: buffer. One uninterrupted `npm run demo` before recording (about 25 min).
+Hours left to deadline: ~19

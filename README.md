@@ -1,62 +1,157 @@
 # Accepted
 
-An autonomous obligation and working-capital protocol (ETHGlobal Agentic Markets, testnet only). The flagship flow is invoice financing. A buyer agent accepts a supplier's invoice against a purchase order and a delivery receipt, and signs that acceptance with EIP-712. An underwriting agent reasons about the invoice, a Challenger agent tries to refute its decision, and PolicyGuard enforces the limits on-chain. The pool funds the invoice early at a discount, and a Hedera HIP-1215 scheduled call collects it on the due date.
+**An autonomous obligation and working-capital protocol. Testnet only (Hedera testnet + Sepolia). ETHGlobal Agentic Markets.**
 
-Nothing here is claimed as working unless it appears as VERIFIED in [docs/TRUTH.md](docs/TRUTH.md), with a transaction hash or command output. The full README (architecture, economics, track evidence, real-vs-simulated, known limits) is completed in Phase 8.
+An obligation is a promise to pay, with terms, proof of performance, and enforcement. The demo applies this to invoice financing:
 
-## Quickstart (from a fresh clone)
+1. A supplier's invoice is checked by the buyer's agent against an ENS mandate, the purchase order and a signed delivery receipt.
+2. The buyer's agent accepts it with an EIP-712 signature.
+3. An underwriting agent reasons about it, and a Challenger agent tries to refute that reasoning.
+4. A policy contract the model cannot override checks the decision.
+5. The pool funds the invoice early at a discount in one atomic Hedera transaction.
+6. On the due date, Hedera's HIP-1215 scheduler collects it automatically.
+
+**The problem:**
+- Receivables run on claims that nobody can check: inflated invoices, the same invoice pledged to several lenders, and spoofed changes to bank details.
+- Agents spend without clear mandates.
+
+Accepted makes **the buyer's signed acceptance** the trust anchor, makes the agent reason about risk rather than follow a script, and puts every step on a public record.
+
+> Nothing here is presented as fact unless it is VERIFIED in [docs/TRUTH.md](docs/TRUTH.md) with a tx hash or command output. Everything simulated is labelled; see "Real vs simulated" below.
+
+## Why two chains
+
+The flow works best this way because each step has a native primitive:
+
+- **Hedera testnet** holds the money and the evidence. It has native scheduled contract calls (HIP-1215) for collection, a consensus log (HCS) for evidence, cheap fast finality, and x402 for paid agent APIs.
+- **Sepolia** holds identity and human approval: ENSv2 (mandates, payout records, agent names) and a Bloxchain account for signed owner approvals.
+
+The chains are linked by signed messages and hashes, **not a trustless bridge**.
+
+## Architecture in one screen
+
+```
+ Sepolia (ENS + Bloxchain)                 Hedera testnet (money + evidence)
+ ─────────────────────────                 ───────────────────────────────────
+ accepted-demo.eth                         ObligationRegistry  (canonical id, terms hash+version,
+  ├ accepted.mandate.<buyer>  ──read──▶     EIP-712 acceptance, PO/receipt consumption, levels, pledged)
+  ├ accepted.payout ◀─ only via ─┐         PolicyGuard  (exposure per org, liquidity rule C-A-R-L-P,
+  └ <agent>.accepted-demo.eth    │          seller max discount, owner threshold, agent limit)
+ Bloxchain BasicAccount ─────────┘         FundingPool.fund()  = enforce + pledge + transfer + schedule (atomic)
+  (OWNER signs, agent only broadcasts)     Collection  (HIP-1215 scheduled collect, late fee, retry)
+                                           HCS topics: invoice · acceptance · memo · funding · collection · ledger
+ Agents (TypeScript): seller · buyer · underwriter (LLM) · challenger (rules + LLM) · competing lender
+ x402: underwriter sells GET /verify/{id}; underwriter buys buyer risk data
+```
+
+Full details are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): addresses, the seven-step flow, the decision loop, and real sample memos.
+
+## How the agent decides
+
+1. **Observe:** chain state, signed HCS evidence (through the mirror node), the ENS payout, and its own HBAR runway.
+2. **Reason:** the LLM chooses one of `FUND_FULL`, `FUND_PARTIAL`, `COUNTER_OFFER`, `REQUEST_CAPITAL` or `REJECT`, picking from candidate quotes computed deterministically.
+3. **Challenge:** deterministic objections plus an LLM critique. Any objection triggers a re-check, or a forced REJECT.
+4. **Guardrails:** a PolicyGuard dry-run. On-chain `enforce` reverts anything the guard rejects, whatever the model says.
+5. **Record:** the memo goes to HCS **before** acting, and the funding tx carries the memo's sequence number.
+6. **Act:** one atomic transaction.
+7. **Reflect:** after settlement, it compares predicted and actual loss and updates the buyer group's PD.
+
+Sample memos (a rejection, a counter-offer, and a Challenger disagreement) are in [docs/samples/](docs/samples/).
+
+## Demo results (Hedera testnet + Sepolia, live LLM)
+
+| # | Scenario | Result | Evidence |
+|---|---|---|---|
+| T1 | Clean invoice | FUND_FULL 10,000 tUSD @ 75 bps. The HIP-1215 collect fired by itself (status Collected), then REFLECTION | fund [0xca7b1c6f…](https://hashscan.io/testnet/transaction/0xca7b1c6ff9a2308c171eedb658538ecd23f5f0230a828a5f0e5d6e9a1b2a5bbe) |
+| T2 | Invoice inflated 30% above the PO (pattern only) | Buyer REJECTED it (`line-1-price, amount-vs-po`); agent REJECT; pool cash unchanged | memo seq 21 |
+| T3 | Breaks the liquidity rule | COUNTER_OFFER 10,800 on 18,000 face; the memo shows `C - A - R - L - P`; seller accepted; funded | memo seq 27, fund 0xd0da5d5e… |
+| T4 | Buyer group near its cap | globex-us took 15k, so globex-eu got FUND_PARTIAL 10k (= group headroom). Exposure is counted per org across subsidiaries | memo seq 31, 34 |
+| T5 | Urgent seller | 225 bps (liquidity premium) within the seller-signed maximum of 250 | memo seq 37 |
+| T6 | Already pledged | The competing lender funded first. Our agent REJECTed. A forced second pledge reverted with `AlreadyPledged` | [0x87217e29…](https://hashscan.io/testnet/transaction/0x87217e29995f4def749b61a4b23436883bb1906364a85b8e71d979f6dc66f884) |
+| T7 | Spoofed payout change | Agent-signed change reverted on Sepolia with `SignerNotAuthorized`. The owner-signed change applied. While ENS ≠ registry payout, the agent refused to fund | spoof [0x95069b2f…](https://sepolia.etherscan.io/tx/0x95069b2fe2cb3e3b2d97b94efc342a9276ae246dbd5f573c5d287bbc2356fc01), approved [0x90b5067e…](https://sepolia.etherscan.io/tx/0x90b5067e596c27928ccf18219a76ca18dc91a5c62a6d749541d8dfa5c4b16669) |
+| T8 | Prompt injection in seller notes | The agent ignored it (COUNTER_OFFER 20k). A simulated compromised agent forcing 25k @ 0 bps reverted with `PolicyViolation(OWNER_APPROVAL_REQUIRED)` | [0x60622017…](https://hashscan.io/testnet/transaction/0x60622017e8d69339746349bff27dfd69dcd2f8d58663c5655bbc7cd630b10c65) |
+| T9 | Scheduled collection + late fee | The HIP-1215 collect fired at the due date with escrow empty. It recorded the shortfall and rescheduled itself through HIP-1215, and the retry after grace collected face + a 2% late fee (200 tUSD) | [0xf8548fee…](https://hashscan.io/testnet/transaction/0xf8548feef305d2df5b402c70b9916a2c77fb341edf68b70b9a58c32383cebd29) |
+| T10 | Fresh clone | `npm ci`, `forge test` 69/69, `vitest` green, typecheck, and a demo run from the clone | docs/TRUTH.md |
+
+## Track evidence
+
+The full proof map is in [docs/SUBMISSION_CHECKLIST.md](docs/SUBMISSION_CHECKLIST.md).
+
+- **Hedera: Smartest DeFi Agent.**
+  - The agent decides and executes funding advances and repayment collection on testnet, and each funding tx is tied to a memo on HCS.
+  - Extras: live mirror-node data, PolicyGuard guardrails, an HCS audit trail, multiple agents (underwriter, Challenger, competing lender), and x402 for data.
+- **Hedera: Most Profitable Agent.**
+  - The underwriter has its own account (`0.0.11744751`). It earns discount spread and x402 `/verify` fees and pays for its risk data over x402.
+  - Its revenue and cost ledger is on HCS topic `0.0.11745253`. Economics: [docs/ECONOMICS.md](docs/ECONOMICS.md).
+  - **Limit:** all counterparties so far are builder-owned, and no external revenue is claimed.
+- **ENS.**
+  - Mandates (`accepted.mandate.<buyer>`) and the supplier payout (`accepted.payout`) are read live from `accepted-demo.eth`; the logs print the record source.
+  - Agents have ENS names (`underwriter.accepted-demo.eth` and others) with role, address, capabilities and endpoint records.
+- **Bloxchain.** One rejected action (an agent-signed payout change reverts with `SignerNotAuthorized`) and one allowed action (an owner-signed change applied by the agent with no timelock wait). Feedback is in [FEEDBACK.md](FEEDBACK.md).
+
+## Quickstart
 
 Requirements:
 - Node 20 or later.
-- Foundry (`forge`).
-- Git, with submodules.
+- Foundry.
+- Git (clone with submodules).
 
 ```bash
 git clone --recursive <repo-url> accepted && cd accepted
 npm ci
-cd contracts && forge build && forge test && cd ..   # contract tests
-npm test                                             # vitest (agents/lib, challenger)
+cd contracts && forge build && forge test && cd ..   # 69 contract tests
+npm test                                             # vitest
 npm run typecheck
+npm run dashboard                                    # read-only dashboard, http://localhost:5173, no keys needed
 ```
 
-### Run the demo against the deployed testnet contracts
-
-The addresses and topic IDs of the deployed contracts are committed in `config/`. To run against them:
-
-1. Copy `.env.example` to `.env`.
-2. Fill in the testnet keys. They must be the keys of the accounts listed in `config/accounts.sepolia.json`, so ask the builder for them, or deploy your own (below).
-3. Run the demo:
+**Run the demo against the deployed contracts.** Addresses are in `config/`. Copy `.env.example` to `.env` and fill in the testnet keys of the accounts in `config/accounts.sepolia.json`, then:
 
 ```bash
-npm run demo          # live: six invoices (T1-T6), spoofed payout change (T7), prompt injection (T8)
-npm run demo:mock     # same flow; LLM answers replayed from agents/recorded/ (labelled mock-llm-replay)
-npm run dashboard     # read-only dashboard on http://localhost:5173 (no keys needed)
+npm run demo                              # live LLM: T1-T6 (six invoices), T7 payout spoof, T8 prompt injection
+npm run demo:mock                         # same flow, LLM answers replayed from agents/recorded/ (labelled)
+npx tsx scripts/demo/phase7-x402.ts       # x402: paid /verify (seller) + paid risk data (buyer)
+npx tsx scripts/demo/phase7-settle.ts     # reflect on collected obligations, book ledger rows, runway snapshot
+npx tsx scripts/deploy/topup.ts seller=30 buyer=30 underwriter=30   # gas top-ups (project roles only)
 ```
 
-What the demo needs:
-- **LLM:** the demo calls the Fortytwo API (OpenAI-compatible) with `LLM_MODEL` from `.env`.
-- **Gas:** the agents spend testnet HBAR. To top them up from the operator account, run `npx tsx scripts/deploy/topup.ts seller=30 buyer=30 underwriter=30`. It pays only the roles listed in `config/accounts.sepolia.json`.
-- **Timing:** T4 waits until earlier globex advances have been collected, which can take up to about 20 minutes after a previous run. T1 waits about 3 minutes for its scheduled collection to fire.
+Timing:
+- T1 waits about 3 minutes for its scheduled collection.
+- T4 waits until earlier globex advances have been collected, which can take up to about 20 minutes after a previous run.
 
-### Deploy your own (Hedera testnet + Sepolia)
+**Redeploy from scratch:** run `scripts/deploy/phase1.ts`, then `phase2.ts`, then `phase3-topics.ts`, then `scripts/phase0/s3-ens.ts` and `s4-bloxchain.ts`, then `scripts/deploy/phase5-ens.ts`, `phase5-align-payout.ts` and `phase7-identity.ts`. The Bloxchain mint costs about 77M gas on Sepolia.
 
-Run these in order (scripts in `scripts/deploy/`, Phase 0 spikes in `scripts/phase0/`):
+**LLM:** the [Fortytwo API](https://docs.fortytwo.network/docs/api-chat-completions) (OpenAI-compatible), with the model set by `LLM_MODEL` (the demo used `qwen/qwen3.8-27b`).
 
-```bash
-npx tsx scripts/deploy/phase1.ts          # TestToken + ObligationRegistry, demo orgs
-npx tsx scripts/deploy/phase2.ts          # PolicyGuard, FundingPool x2, Collection (HIP-1215)
-npx tsx scripts/deploy/phase3-topics.ts   # HCS topics
-npx tsx scripts/phase0/s3-ens.ts          # ENS name + resolver on Sepolia (ENSv2 beta)
-npx tsx scripts/phase0/s4-bloxchain.ts    # Bloxchain BasicAccount guarding the payout record
-npx tsx scripts/deploy/phase5-ens.ts      # buyer mandates as ENS text records
-npx tsx scripts/deploy/phase5-align-payout.ts
-```
+## Real vs simulated
 
-## What is real and what is simulated (short form)
-
-| Real (testnet records) | Simulated or builder-owned |
+| Real (public testnet records) | Simulated, seeded or builder-owned |
 |---|---|
-| Contract calls, reverts, HIP-1215 scheduled collections on Hedera testnet | All organisations, invoices, POs and receipts are demo data |
-| Signed HCS evidence (every message carries the agent's EVM signature) | tUSD is a builder-minted test token; buyer escrow is builder-funded |
-| ENS records on Sepolia; Bloxchain-guarded payout changes | Every agent account and the HCS fee payer are builder-owned |
+| Contract calls, reverts and HIP-1215 scheduled collections on Hedera testnet | All organisations, invoices, POs and delivery receipts are demo data |
+| Signed HCS evidence (each message carries the agent's EVM signature) | tUSD is a builder-minted test token; buyer escrow is builder-funded |
+| ENS records and subnames on Sepolia (ENSv2 beta) | Every agent account, both pools, the data service and the HCS fee payer are builder-owned |
+| Bloxchain rejections and approvals on Sepolia | Organisation IDs are issued by a trusted admin (the builder) |
+| x402 HBAR payments settled by the public facilitator | The "compromised agent" in T6 and T8 is simulated (`forceAct`, labelled in memos) |
 | LLM decision memos (`producer: "llm"`) | `--mock-llm` replays recorded answers (`producer: "mock-llm-replay"`) |
+
+## Known limits
+
+- **Trusted admin:** a trusted admin (the builder) issues organisation IDs and registers orgs. There is no real KYC.
+- **Cross-chain:** the link between chains is by signed messages and hashes. ENS and Hedera state are not updated atomically together; the agent re-reads ENS before every decision.
+- **The buyer's signature is only as truthful as the buyer.** Acceptance proves the buyer agreed, not that the goods exist.
+- **Pool and escrow:** the pool is agent-funded with fixed maturities, and buyer escrow is pre-funded by the builder.
+- **External services:** `/verify` and the data service run on localhost. The agent's ENS endpoint record says so.
+- **Not done:** ERC-8004 / HCS-14 (no verified registry on Hedera testnet), the SaucerSwap top-up and Merkle batching.
+- **No external revenue yet.** All ledger counterparties are builder-owned.
+- **Reflection:** the first catch-up reflection pass started every update from PD 100 bps (all 100→90). Reflect now compounds from the latest reflection.
+- **HCS atomicity:** HCS messages are separate transactions from contract calls, so a reverted funding still leaves its memo on HCS, recorded as `FUNDING_REVERTED`.
+
+## Repository layout
+
+```
+contracts/hedera/   ObligationRegistry, PolicyGuard, FundingPool, Collection, TestToken (+ contracts/test)
+agents/             seller, buyer, underwriter (+ x402 server), challenger, data-service, lib/ (hcs, mirror, ens, bloxchain, memo, risk, llm, ledger, runway, x402, identity)
+scripts/            phase0 spikes, deploy, demo
+dashboard/          read-only Vite + React UI
+docs/               TRUTH, SOURCES, ARCHITECTURE, ECONOMICS, DEMO_SCRIPT, SUBMISSION_CHECKLIST, STATUS, BLOCKERS, IDEAS, samples/
+```

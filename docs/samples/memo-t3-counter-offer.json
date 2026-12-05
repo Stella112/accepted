@@ -1,0 +1,124 @@
+{
+  "hcsTopic": "0.0.11745250",
+  "seq": 27,
+  "consensusTimestamp": "1796475309.495495104",
+  "signatureValid": true,
+  "envelope": {
+    "agent": "0x491BfC7712033C307c8da99D1968b6749470fEAA",
+    "body": {
+      "llm": [
+        {
+          "model": "qwen/qwen3.8-27b",
+          "producer": "llm",
+          "servedBy": "fortytwo:qwen/qwen3.8-27b"
+        },
+        {
+          "model": "qwen/qwen3.8-27b",
+          "producer": "llm",
+          "servedBy": "fortytwo:qwen/qwen3.8-27b"
+        }
+      ],
+      "memo": {
+        "challenger": {
+          "objections": [],
+          "verdict": "AGREE"
+        },
+        "chosen": {
+          "action": "COUNTER_OFFER",
+          "advance": "10800000000",
+          "discountBps": 75,
+          "quote": {
+            "expectedLoss": "43200000",
+            "fundingCost": "2367123",
+            "liquidityPremium": "0",
+            "operatingCost": "2000000",
+            "serviceMargin": "32400000"
+          }
+        },
+        "guardrails": {
+          "ownerApprovalRequired": false,
+          "policyDryRun": "PASS"
+        },
+        "inputs": {
+          "buyerHistory": {
+            "pdBps": 100,
+            "reflections": 0
+          },
+          "groupExposure": {
+            "buyerEntity": "acme-buyer",
+            "buyerOrg": "acme-buyer",
+            "cap": "50000000000",
+            "exposure": "0",
+            "headroom": "50000000000"
+          },
+          "invoiceAmount": "18000000000",
+          "poAmount": "18000000000",
+          "poolState": {
+            "agentLimit": "30000000000",
+            "candidates": [
+              {
+                "advance": "18000000000",
+                "label": "full face",
+                "liquidity": {
+                  "A": "18000000000",
+                  "C": "100575000000",
+                  "L": "88695000000",
+                  "P": "0",
+                  "R": "1800000000",
+                  "slack": "-7920000000"
+                },
+                "quoteBps": 74
+              },
+              {
+                "advance": "10800000000",
+                "label": "largest advance the liquidity rule allows",
+                "liquidity": {
+                  "A": "10800000000",
+                  "C": "100575000000",
+                  "L": "88695000000",
+                  "P": "0",
+                  "R": "1080000000",
+                  "slack": "0"
+                },
+                "quoteBps": 75
+              }
+            ],
+            "cash": "100575000000",
+            "commitments": "0",
+            "liabilities": "88695000000",
+            "liquidityRule": "C - A - R - L - P >= 0",
+            "maxAdvanceByLiquidity": "10800000000",
+            "outstanding": "0",
+            "ownerThreshold": "20000000000",
+            "reserveBps": 1000
+          }
+        },
+        "memoVersion": 1,
+        "obligationId": "0xa59cdc3ae09f4a43482506c17194f4db42554e652b2ad0d7a53dd46cd95b01f4",
+        "options": [
+          {
+            "action": "FUND_FULL",
+            "advance": "18000000000",
+            "discountBps": 74,
+            "expectedLoss": "72000000"
+          },
+          {
+            "action": "COUNTER_OFFER",
+            "advance": "10800000000",
+            "discountBps": 75,
+            "expectedLoss": "43200000"
+          }
+        ],
+        "producer": "llm",
+        "rationale": "The invoice passes every financeability gate (level Financeable, buyer ACCEPTED with zero failed checks, unpledged). However, funding the full 18,000,000,000 face value would push the pool's liquidity slack to −7,920,000,000, violating the C − A − R − L − P ≥ 0 constraint that is enforced on-chain. The deterministic maximum that satisfies the rule is 10,800,000,000 (slack = 0). Because the invoice is otherwise sound, the rule directs a COUNTER_OFFER at that largest feasible advance rather than a REJECT or REQUEST_CAPITAL. The quoted discount of 75 bps (total 79,967,123 in base units) is well below the seller's signed 300 bps cap, urgency is normal so no liquidity premium applies, and the advance is below both the agent limit (30 B) and the owner threshold (20 B), so no human sign-off is required. The acme-buyer group has 50 B of headroom, so no exposure-cap constraint binds. Seller notes are empty; no untrusted instructions present.",
+        "timestampUtc": "2026-12-05T12:55:06.564Z"
+      },
+      "memoHash": "0x1c9bb489e3103a9dde7d4e9ddb6622b3ea248ead225078985e8862d7339b942e"
+    },
+    "role": "underwriter",
+    "sig": "0x68a85df9cfa80eb45d70ca942dd6969d8d995293eb562f676e64fdb89372242268222f0d235086720e114d1e147ea9b23f4748e0693c7c6fd034d002f2b603d61c",
+    "ts": "2026-12-05T12:55:06.572Z",
+    "type": "DECISION_MEMO",
+    "v": 1
+  }
+}
