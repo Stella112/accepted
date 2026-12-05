@@ -1,0 +1,14 @@
+{
+  "recordedAt": "2026-12-05T12:40:09.684Z",
+  "meta": {
+    "producer": "llm",
+    "model": "qwen/qwen3.8-27b",
+    "inputTokens": 30,
+    "outputTokens": 84,
+    "servedBy": "fortytwo:qwen/qwen3.8-27b"
+  },
+  "value": {
+    "answer": 250,
+    "unit": "basis points"
+  }
+}

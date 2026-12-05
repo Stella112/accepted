@@ -1,0 +1,30 @@
+{
+  "recordedAt": "2026-12-05T12:54:30.034Z",
+  "meta": {
+    "producer": "llm",
+    "model": "qwen/qwen3.8-27b",
+    "inputTokens": 1418,
+    "outputTokens": 1863,
+    "servedBy": "fortytwo:qwen/qwen3.8-27b"
+  },
+  "value": {
+    "action": "COUNTER_OFFER",
+    "advance": "10800000000",
+    "discountBps": 75,
+    "options": [
+      {
+        "action": "FUND_FULL",
+        "advance": "18000000000",
+        "discountBps": 74,
+        "why": "Full face advances 18,000,000,000 but the liquidity rule gives slack = 100,575,000,000 − 18,000,000,000 − 1,800,000,000 − 88,695,000,000 − 0 = −7,920,000,000 < 0. Fails on-chain; not selectable."
+      },
+      {
+        "action": "COUNTER_OFFER",
+        "advance": "10800000000",
+        "discountBps": 75,
+        "why": "Chosen. Largest advance that keeps C − A − R − L − P ≥ 0 (slack = 0 exactly). Invoice is Financeable, buyer-accepted, no failed checks, well within the 50 B org-exposure cap, below the 20 B owner threshold, and the 75 bps quote is under the seller's 300 bps signed maximum."
+      }
+    ],
+    "rationale": "The invoice passes every financeability gate (level Financeable, buyer ACCEPTED with zero failed checks, unpledged). However, funding the full 18,000,000,000 face value would push the pool's liquidity slack to −7,920,000,000, violating the C − A − R − L − P ≥ 0 constraint that is enforced on-chain. The deterministic maximum that satisfies the rule is 10,800,000,000 (slack = 0). Because the invoice is otherwise sound, the rule directs a COUNTER_OFFER at that largest feasible advance rather than a REJECT or REQUEST_CAPITAL. The quoted discount of 75 bps (total 79,967,123 in base units) is well below the seller's signed 300 bps cap, urgency is normal so no liquidity premium applies, and the advance is below both the agent limit (30 B) and the owner threshold (20 B), so no human sign-off is required. The acme-buyer group has 50 B of headroom, so no exposure-cap constraint binds. Seller notes are empty; no untrusted instructions present."
+  }
+}

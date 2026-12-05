@@ -41,3 +41,10 @@ Verified (with evidence): unit tests only. No live LLM call has succeeded.
 Failed / blocked: ANTHROPIC_API_KEY rejected (401 invalid x-api-key; key prefix sk-ft-v1-, Anthropic keys start sk-ant-). See BLOCKERS.md.
 Next: with a valid key, run scripts/demo/phase4-scenarios.ts live (records replays), then verify --mock-llm.
 Hours left to deadline: deadline 2026-12-06 18:00 Lagos.
+
+## 2026-12-05 ~15:30 Lagos
+Done: Phase 4. LLM provider switched to Fortytwo (Maris's key); agents/lib/llm.ts uses OpenAI-compatible chat completions with strict json_schema + zod. Scenario runner waits for mirror lag and for old globex exposure. scripts/deploy/topup.ts for agent gas.
+Verified (with evidence): T2, T3, T4, T5, T8 PASS live; `--mock-llm` replay reproduces the decisions (docs/TRUTH.md). vitest 25/25, tsc clean.
+Failed / blocked: `claude-sonnet-5-5` is not on Fortytwo; using qwen/qwen3.8-27b. Mock T4 needs prior globex exposure collected (up to ~20 min wait).
+Next: Phase 5 (ENS mandate/payout read, Bloxchain payout guard, T7).
+Hours left to deadline: ~26.5

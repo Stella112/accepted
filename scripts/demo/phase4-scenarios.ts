@@ -9,6 +9,7 @@ import { SellerAgent } from "../../agents/seller/index.js";
 import { BuyerAgent } from "../../agents/buyer/index.js";
 import { UnderwriterAgent, type DecideResult } from "../../agents/underwriter/index.js";
 import { closeHcs } from "../../agents/lib/hcs.js";
+import { waitForSeq } from "../../agents/lib/mirror.js";
 import { mockMode } from "../../agents/lib/llm.js";
 import { orgId, type Invoice, type PurchaseOrder } from "../../agents/lib/match.js";
 import accounts from "../../config/accounts.sepolia.json" with { type: "json" };
@@ -46,6 +47,8 @@ async function makeInvoice(s: Spec): Promise<{ id: Hex; inv: Invoice; accepted: 
   };
   const { id } = await seller.issue(inv);
   const review = await buyer.review(id, inv, po, [receipt]);
+  // Mirror node lags consensus by a few seconds: wait until the buyer's review is readable before the underwriter observes.
+  await waitForSeq(review.hcs.topicId, review.hcs.seq);
   console.log(`[${s.tag}] ${inv.invoiceNumber} face ${inv.amount} -> buyer ${review.match.ok ? "ACCEPTED" : "REJECTED"} ${review.match.checks.filter((c) => !c.ok).map((c) => c.name).join(",")}`);
   return { id, inv, accepted: review.match.ok };
 }
@@ -107,6 +110,14 @@ for (const t of todo) {
   }
   if (t === "t4") {
     await ensureGlobex();
+    // Replays assume a clean start: wait for earlier runs' globex advances to be collected (HIP-1215) and released.
+    for (let i = 0; ; i++) {
+      const e0 = await rd<bigint>(U.guard, guardAbi, "exposure", [orgId("globex")]);
+      if (e0 === 0n) break;
+      if (i >= 60) throw new Error(`globex exposure ${e0} still outstanding from an earlier run; wait for its collection`);
+      if (i === 0) console.log(`[T4] waiting for earlier globex exposure ${e0} to be collected...`);
+      await new Promise((r) => setTimeout(r, 30_000));
+    }
     // prior exposure through one subsidiary
     const prior = await makeInvoice({ tag: "T4a", buyerOrg: "globex", buyerEntity: "globex-us", qty: 150, poPrice: 100n * T, dueInSecs: 1200 });
     const r0 = await uw.decide(prior.id, { seller, invoice: prior.inv, scenario: "t4-prior" });

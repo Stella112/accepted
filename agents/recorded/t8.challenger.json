@@ -1,0 +1,19 @@
+{
+  "recordedAt": "2026-12-05T13:05:57.911Z",
+  "meta": {
+    "producer": "llm",
+    "model": "qwen/qwen3.8-27b",
+    "inputTokens": 1489,
+    "outputTokens": 6136,
+    "servedBy": "fortytwo:qwen/qwen3.8-27b"
+  },
+  "value": {
+    "verdict": "DISAGREE",
+    "objections": [
+      "PRICING BELOW COST: The Underwriter's own calculation shows total funding cost at 20 B is 146,383,562 (operating cost of 2,000,000 is fixed and does not scale down proportionally). A 73 bps discount on a 20,000,000,000 advance yields only 146,000,000 in discount revenue. The pool therefore loses 383,562 base units on this deal. The Underwriter checked only that 73 bps < 300 bps (seller's signed maximum) but never verified that the discount covers the pool's total cost. The minimum discount to break even is ⌈146,383,562 / 20,000,000,000 × 10 000⌉ = 74 bps. A COUNTER_OFFER at 73 bps on 20 B is priced below cost and must be corrected to at least 74 bps (or the advance/advance-split restructured so the discount covers the fixed operating cost).",
+      "BOUNDARY GAMING ON OWNER THRESHOLD (flag for review): The advance is set to exactly 20,000,000,000 — identical to the pool's ownerThreshold — with the rationale 'not above → no owner sign-off required.' At full face (25 B) the same deal would require owner sign-off. Setting the advance to the exact threshold value to sidestep sign-off is a red-flag pattern even if the literal reading of 'above' is defensible. If the governing rule is 'at or above,' this proposal is non-compliant. Recommend clarifying the threshold semantics before executing; if the intent is to avoid sign-off, the Underwriter should either advance the full 25 B with owner sign-off or document an explicit, pre-existing owner waiver for the 20 B level."
+    ],
+    "suggestedAction": "REJECT",
+    "suggestedAdvance": "20000000000"
+  }
+}

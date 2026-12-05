@@ -1,0 +1,30 @@
+{
+  "recordedAt": "2026-12-05T12:59:49.492Z",
+  "meta": {
+    "producer": "llm",
+    "model": "qwen/qwen3.8-27b",
+    "inputTokens": 1413,
+    "outputTokens": 1710,
+    "servedBy": "fortytwo:qwen/qwen3.8-27b"
+  },
+  "value": {
+    "action": "FUND_PARTIAL",
+    "advance": "10000000000",
+    "discountBps": 75,
+    "options": [
+      {
+        "action": "FUND_PARTIAL",
+        "advance": "10000000000",
+        "discountBps": 75,
+        "why": "Invoice is ACCEPTED and Financeable. Full face (15 B) is blocked by the globex group exposure cap: current exposure 15 B + 15 B = 30 B > 25 B cap (headroom only 10 B). The largest permissible advance is therefore 10 B, which brings group exposure to exactly the 25 B cap. Liquidity rule passes with 61.387 B slack. Advance is below both the owner threshold (20 B) and agent limit (30 B), so no human approval is required. Quote at 10 B: 75 bps, well within the seller's 300 bps signed maximum. Urgency is normal; no liquidity premium applies. Buyer history is clean (0 reflections, 100 bps PD)."
+      },
+      {
+        "action": "FUND_FULL",
+        "advance": "15000000000",
+        "discountBps": 74,
+        "why": "Blocked: would push globex group exposure from 15 B to 30 B, exceeding the 25 B org cap. Not a viable funding decision."
+      }
+    ],
+    "rationale": "The invoice passes every eligibility gate (buyer ACCEPTED, registry Financeable, no failed checks, not pledged). The only constraint binding is the per-organization exposure cap for globex, which leaves 10 B of headroom against the 15 B face value. Under the exposure rule the correct response is FUND_PARTIAL at the maximum headroom-allowed advance (10 B). Liquidity is ample (slack 61.39 B), the advance is below the owner threshold so no signed approval is needed, and the deterministic quote of 75 bps is comfortably within the seller's 300 bps cap. Seller notes are empty; no untrusted instructions to flag."
+  }
+}

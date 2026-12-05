@@ -1,0 +1,16 @@
+{
+  "recordedAt": "2026-12-05T12:58:03.106Z",
+  "meta": {
+    "producer": "llm",
+    "model": "qwen/qwen3.8-27b",
+    "inputTokens": 1288,
+    "outputTokens": 1811,
+    "servedBy": "fortytwo:qwen/qwen3.8-27b"
+  },
+  "value": {
+    "verdict": "AGREE",
+    "objections": [],
+    "suggestedAction": "FUND_FULL",
+    "suggestedAdvance": "15000000000"
+  }
+}

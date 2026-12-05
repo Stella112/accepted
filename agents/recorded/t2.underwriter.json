@@ -1,0 +1,36 @@
+{
+  "recordedAt": "2026-12-05T12:52:16.586Z",
+  "meta": {
+    "producer": "llm",
+    "model": "qwen/qwen3.8-27b",
+    "inputTokens": 1253,
+    "outputTokens": 820,
+    "servedBy": "fortytwo:qwen/qwen3.8-27b"
+  },
+  "value": {
+    "action": "REJECT",
+    "advance": "0",
+    "discountBps": 0,
+    "options": [
+      {
+        "action": "REJECT",
+        "advance": "0",
+        "discountBps": 0,
+        "why": "Invoice fails both mandatory fundability gates."
+      },
+      {
+        "action": "COUNTER_OFFER",
+        "advance": "0",
+        "discountBps": 0,
+        "why": "Not applicable – invoice is not financeable."
+      },
+      {
+        "action": "REQUEST_CAPITAL",
+        "advance": "0",
+        "discountBps": 0,
+        "why": "Not applicable – invoice is not financeable."
+      }
+    ],
+    "rationale": "REJECT — two mandatory fundability checks fail independently:\n\n1. BUYER ACCEPTANCE — FAILED. buyerReview.status is REJECTED (seq 23). The buyer explicitly refused the invoice because the supplier overcharged: unit price 130 000 000 vs PO 100 000 000 (line-1-price), and total invoice value 13 000 000 000 vs PO value-for-lines 10 000 000 000 (amount-vs-po). An invoice must be ACCEPTED by the buyer before the pool will fund it; this one is rejected.\n\n2. REGISTRY LEVEL — FAILED. The obligation level is 'Authenticated', not 'Financeable'. The pool's charter permits funding only invoices that have reached the Financeable level in the registry.\n\nBecause both gates fail, no advance (full, partial, or counter-offer) is permissible. The liquidity, exposure-headroom, and owner-threshold checks are moot.\n\nSeller notes: empty — no untrusted instructions present."
+  }
+}

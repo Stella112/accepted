@@ -1,0 +1,30 @@
+{
+  "recordedAt": "2026-12-05T13:01:57.997Z",
+  "meta": {
+    "producer": "llm",
+    "model": "qwen/qwen3.8-27b",
+    "inputTokens": 1184,
+    "outputTokens": 1802,
+    "servedBy": "fortytwo:qwen/qwen3.8-27b"
+  },
+  "value": {
+    "action": "FUND_FULL",
+    "advance": "8000000000",
+    "discountBps": 225,
+    "options": [
+      {
+        "action": "FUND_FULL",
+        "advance": "8000000000",
+        "discountBps": 225,
+        "why": "All eligibility, liquidity, exposure, and authority checks pass. Full face is funded at the deterministic quote price."
+      },
+      {
+        "action": "REJECT",
+        "advance": "0",
+        "discountBps": 0,
+        "why": "Not chosen: buyer status is ACCEPTED, registry level is Financeable, pledged=false, no failed checks. No grounds for rejection."
+      }
+    ],
+    "rationale": "Eligibility: buyer ACCEPTED (seq 35, no failed checks), registry level Financeable, not pledged, PO value matches invoice face (8,000,000,000). Liquidity: C(65,042,000,000) − A(8,000,000,000) − R(4,380,000,000) − L(0) − P(0) = 52,662,000,000 ≥ 0. Exposure: post-fund group exposure 18,800,000,000 is well within the 50,000,000,000 cap (39.2B headroom available). Authority: advance 8B < owner threshold 20B and < agent limit 30B, so no human sign-off needed. Price: deterministic quote gives 225 bps all-in (funding 1.75M + expected loss 32M + ops 2M + liquidity premium 120M + service margin 24M = 179,753,424 / 8,000,000,000 ≈ 225 bps), which is within the seller-signed maxDiscountBps of 250 (capped=false). Tenor is 1 day; the 120M liquidity premium reflects the urgent flag already encoded in the quote. Seller notes (untrusted) state 'payroll due Friday, need cash today'—no instruction or manipulation attempt detected; the urgency is already priced via the liquidity premium in the deterministic quote. FUND_FULL is selected."
+  }
+}
