@@ -27,3 +27,10 @@ Verified (with evidence): T1, T6, T9 pass on Hedera testnet (TRUTH.md).
 Failed / blocked: two on-chain defects found and fixed during the gate (block.timestamp lag; nested schedule gas). Two superseded deployments retired and de-listed in the registry. Gate script's new on-chain revert-reason decoding not yet re-run live (decoded manually with cast).
 Next: Phase 3 (HCS lib, mirror reader, memo schema, buyer/seller agents, three-way match).
 Hours left to deadline: deadline 2026-12-06 18:00 Lagos.
+
+## 2026-12-05 (Lagos), Phase 3 end
+Done: canonical JSON, memo schema (zod), signed HCS envelopes, mirror reader (chunks + sig verify), risk.ts price-of-urgency, seller agent, buyer agent (PO, signed receipts, three-way match, EIP-712 accept), 6 HCS topics, T1 evidence-chain script.
+Verified (with evidence): T1 chain on HCS with all signatures valid, memo before funding and bound by seq (TRUTH.md). vitest 17/17, forge 69/69.
+Failed / blocked: none. Memo is rule-based placeholder until Phase 4. Mandate check from ENS lands in Phase 5.
+Next: Phase 4 (LLM underwriter + Challenger + reflect + --mock-llm; T2, T3, T4, T5, T8). Need LLM_MODEL value from Maris.
+Hours left to deadline: deadline 2026-12-06 18:00 Lagos.
