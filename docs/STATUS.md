@@ -55,3 +55,10 @@ Verified (with evidence): T7 PASS on Sepolia + Hedera; T5 regression PASS; vites
 Failed / blocked: found and fixed ENS payout (seller addr) != registry payout (owner addr); aligned through Bloxchain. T8 not re-run after the twin-invoice change.
 Next: Phase 6 (six-invoice demo script + dashboard, T10 fresh clone).
 Hours left to deadline: ~25.5
+
+## 2026-12-05 ~18:30 Lagos
+Done: Phase 6. `npm run demo` runs six invoices (T1-T6) and then T7 and T8. T1 and T6 were added; T6 uses the builder-run competing lender. Read-only dashboard: `npm run dashboard`. README quickstart.
+Verified (with evidence): T1-T8 all PASS live, across two runs (run 1: T1-T6; run 2: T1, T7, T8 after a Sepolia RPC timeout in T7). HIP-1215 collection Collected. T10 fresh clone PASS. Evidence in docs/TRUTH.md.
+Failed / blocked: run 1 died in T7's restore on an RPC timeout. Fixed with a 45s timeout and restore retries; ENS was re-aligned. Not re-run as one uninterrupted `npm run demo` yet. The T10 clone ran only T2 and T5 in mock mode.
+Next: Phase 7 SHOULD items (ERC-8004/agent ENS names, ledger + x402, competing lender is already in).
+Hours left to deadline: ~23.5
