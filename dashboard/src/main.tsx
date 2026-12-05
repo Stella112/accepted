@@ -185,7 +185,31 @@ function App() {
 
       <h2>Revenue and cost ledger</h2>
       {ledger.length === 0 ? <div className="muted">no ledger entries on topic {topics.ledger} yet</div> : (
-        <table><tbody>{ledger.map((e) => <tr key={e.seq}><td><MsgLink e={e} /></td><td>{e.env?.type}</td><td><pre>{JSON.stringify(e.env?.body)}</pre></td></tr>)}</tbody></table>
+        <>
+          <div className="muted">Every counterparty in this demo is builder-owned (tag shown per row). No external revenue is claimed.</div>
+          <table>
+            <thead><tr><th>HCS</th><th>Kind</th><th>Source</th><th>Amount</th><th>Counterparty</th><th>Tag</th><th>Tx / detail</th></tr></thead>
+            <tbody>
+              {ledger.map((e) => {
+                const b = B(e);
+                const amt = b.asset === "tUSD(6dp)" ? `${tusd(b.amount)} tUSD` : b.asset === "HBAR(tinybar)" ? `${Number(b.amount ?? 0) / 1e8} HBAR` : "";
+                const tx = String(b.tx ?? "");
+                const txLink = tx.startsWith("0x") ? hashscanTx(tx) : tx.includes("@") ? `https://hashscan.io/testnet/transaction/${tx.replace("@", "-").replace(/\.(\d+)$/, "-$1")}` : "";
+                return (
+                  <tr key={e.seq}>
+                    <td><MsgLink e={e} /></td>
+                    <td>{b.kind ? <Tag t={b.kind} kind={b.kind === "REVENUE" ? "ok" : "mid"} /> : e.env?.type}</td>
+                    <td>{b.source ?? e.env?.type}</td>
+                    <td>{amt}</td>
+                    <td>{b.counterparty}</td>
+                    <td>{b.counterpartyTag}</td>
+                    <td>{txLink ? <a href={txLink} target="_blank" rel="noreferrer">{tx.slice(0, 24)}</a> : <span className="muted">{b.source === "runway-snapshot" ? JSON.stringify(b.ref) : ""}</span>}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </>
       )}
     </main>
   );

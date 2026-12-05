@@ -7,6 +7,8 @@ import { readTopic } from "./mirror.js";
 import { readTopics, type Envelope } from "./hcs.js";
 import { priceQuote, type Quote } from "./risk.js";
 import { readPayout } from "./ens.js";
+import { runwayStatus, type Runway } from "./runway.js";
+import { accountIdOf } from "./x402.js";
 import { orgId } from "./match.js";
 
 const LEVELS = ["None", "Submitted", "Authenticated", "Accepted", "Verified", "Financeable", "Secured", "Settled"] as const;
@@ -29,6 +31,8 @@ export type Observation = {
   buyerHistory: { reflections: number; pdBps: number; lastReflectionSeq?: number };
   /** supplier payout: ENS record (changed only via Bloxchain owner approval) vs the registry's payout used at funding */
   payout: { ens: Hex; registry: Hex; source: string; match: boolean };
+  /** the agent's own HBAR runway: LOW raises operating cost in quotes, SHUTDOWN stops funding */
+  runway: Runway;
   /** deterministic quotes for the candidate advances the LLM may pick from */
   candidates: { label: string; advance: bigint; quote: Quote; liquidity: { C: bigint; A: bigint; R: bigint; L: bigint; P: bigint; slack: bigint } }[];
 };
@@ -73,6 +77,7 @@ export async function observe(id: Hex, lender: PoolView): Promise<Observation> {
     rd<readonly [Hex, Hex, boolean]>(cfg.registry, regAbi, "orgs", [orgId(String(ib.supplierOrg))]),
   ]);
   const regPayout = org[1];
+  const runway = await runwayStatus(await accountIdOf(lender.agent));
   const maxAdvanceByLiquidity = await rd<bigint>(lender.guard, guardAbi, "maxAdvanceByLiquidity", [cash]);
   const headroom = cap > exposure ? cap - exposure : 0n;
 
@@ -81,7 +86,7 @@ export async function observe(id: Hex, lender: PoolView): Promise<Observation> {
   const urgency = ib.urgency === "urgent" ? "urgent" : "normal";
   const maxDiscountBps = Number(ib.maxDiscountBps);
   const price = (advance: bigint) =>
-    priceQuote({ advance, tenorDays, pdBps, lgdBps: LGD_BPS, liquidityPremiumBps: urgency === "urgent" ? URGENCY_PREMIUM_BPS : 0, maxDiscountBps, ...RISK_PARAMS });
+    priceQuote({ advance, tenorDays, pdBps, lgdBps: LGD_BPS, liquidityPremiumBps: urgency === "urgent" ? URGENCY_PREMIUM_BPS : 0, maxDiscountBps, ...RISK_PARAMS, operatingCost: RISK_PARAMS.operatingCost * BigInt(runway.operatingCostMultiplier) });
   const liq = (A: bigint) => {
     const R = (BigInt(reserveBps) * (outstanding + A)) / 10_000n;
     return { C: cash, A, R, L: liabilities, P: commitments, slack: cash - A - R - liabilities - commitments };
@@ -112,6 +117,7 @@ export async function observe(id: Hex, lender: PoolView): Promise<Observation> {
     group: { buyerOrg, exposure, cap, headroom },
     buyerHistory: { reflections: refl.length, pdBps, lastReflectionSeq: refl.at(-1)?.seq },
     payout: { ens: ensPayout, registry: regPayout, source: payoutSource, match: ensPayout.toLowerCase() === regPayout.toLowerCase() },
+    runway,
     candidates,
   };
 }

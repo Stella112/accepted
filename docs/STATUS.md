@@ -62,3 +62,21 @@ Verified (with evidence): T1-T8 all PASS live, across two runs (run 1: T1-T6; ru
 Failed / blocked: run 1 died in T7's restore on an RPC timeout. Fixed with a 45s timeout and restore retries; ENS was re-aligned. Not re-run as one uninterrupted `npm run demo` yet. The T10 clone ran only T2 and T5 in mock mode.
 Next: Phase 7 SHOULD items (ERC-8004/agent ENS names, ledger + x402, competing lender is already in).
 Hours left to deadline: ~23.5
+
+## 2026-12-05 ~21:30 Lagos
+Done: Phase 7.
+- Agent ENS subnames with endpoint and capability records.
+- HCS agent directory.
+- x402 seller (`/verify`) and buyer (risk data) on Hedera testnet.
+- Revenue and cost ledger on HCS with counterparty tags.
+- Runway monitor (adaptive pricing and shutdown).
+- Reflect now runs, both in the demo and in phase7-settle.ts.
+- Dashboard ledger table.
+Verified (with evidence): docs/TRUTH.md P7 rows. vitest 34/34; tsc clean.
+Failed / blocked:
+- ERC-8004 not done (no registry).
+- All revenue is from builder-owned accounts; an external payer needs Maris.
+- The /verify endpoint is localhost only.
+- SaucerSwap and Merkle batching were cut.
+Next: Phase 8 (README, ECONOMICS, ARCHITECTURE, FEEDBACK, DEMO_SCRIPT, SUBMISSION_CHECKLIST; record video).
+Hours left to deadline: ~19.5

@@ -24,6 +24,7 @@ export function hardObjections(obs: Observation, p: Proposal): string[] {
   if (obs.buyerReview.status !== "ACCEPTED") out.push(`buyer has not accepted this invoice (review status ${obs.buyerReview.status}); funding an unaccepted claim breaks the trust anchor`);
   if (obs.level !== "Financeable") out.push(`registry level is ${obs.level}, funding requires Financeable`);
   if (obs.pledged) out.push("obligation is already pledged to a lender");
+  if (obs.runway.status === "SHUTDOWN") out.push(`agent HBAR runway SHUTDOWN (${obs.runway.balanceHbar} HBAR): graceful shutdown, no new funding until topped up`);
   if (!obs.payout.match) out.push(`supplier payout mismatch: registry pays ${obs.payout.registry} but the owner-approved ENS record (${obs.payout.source}) says ${obs.payout.ens}; possible payout spoof`);
   if (p.advance > obs.invoice.amount) out.push(`advance ${p.advance} exceeds invoice face ${obs.invoice.amount}`);
   if (p.advance > obs.pool.maxAdvanceByLiquidity) out.push(`liquidity rule C-A-R-L-P < 0: advance ${p.advance} > max ${obs.pool.maxAdvanceByLiquidity}`);

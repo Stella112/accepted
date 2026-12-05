@@ -208,7 +208,9 @@ export class UnderwriterAgent {
     const memo = memos.at(-1)?.envelope?.body.memo as Memo | undefined;
     if (!memo) throw new Error("no memo to reflect on");
     const buyerOrg = String((memo.inputs.groupExposure as { buyerOrg: string }).buyerOrg);
-    const pdBefore = Number((memo.inputs.buyerHistory as { pdBps?: number }).pdBps ?? DEFAULT_PD_BPS);
+    // learn cumulatively: start from the latest REFLECTION for this buyer group, else the PD used in the memo
+    const prior = (await readTopic(topics.memo)).filter((e) => e.signatureValid && e.envelope?.type === "REFLECTION" && e.envelope.body.buyerOrg === buyerOrg).at(-1);
+    const pdBefore = prior ? Number(prior.envelope!.body.pdAfterBps) : Number((memo.inputs.buyerHistory as { pdBps?: number }).pdBps ?? DEFAULT_PD_BPS);
     const arm = (await publicClient.readContract({ address: p2.collection, abi: collAbi, functionName: "arms", args: [id] })) as readonly [Hex, bigint, number, bigint, Hex, number];
     const o = (await publicClient.readContract({ address: this.cfg.registry, abi: regAbi, functionName: "getObligation", args: [id] })) as { dueDate: bigint };
     const now = Number((await publicClient.getBlock()).timestamp);

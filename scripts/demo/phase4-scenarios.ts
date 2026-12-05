@@ -231,6 +231,12 @@ for (const { id, tag } of pendingCollections) {
     if (status === 1) await new Promise((r) => setTimeout(r, 15_000));
   }
   console.log(`[${tag}] collection status ${["None", "Armed", "Collected"][status]}`);
+  if (status === 2) {
+    // REFLECT: predicted vs actual loss, PD update for the buyer group, on HCS
+    const rf = await uw.reflect(id);
+    const b = rf.envelope.body as { outcome: string; pdBeforeBps: number; pdAfterBps: number };
+    console.log(`[${tag}] REFLECTION ${b.outcome} pd ${b.pdBeforeBps} -> ${b.pdAfterBps} bps ${rf.mirrorUrl}`);
+  }
   results.push({ test: `${tag} scheduled collection (HIP-1215)`, pass: status === 2, detail: `arms(${id.slice(0, 10)}…).status = ${["None", "Armed", "Collected"][status]}` });
 }
 closeHcs();

@@ -18,6 +18,7 @@ function obs(over: Partial<Observation> = {}): Observation {
     pool: { cash: 100_000n * T, outstanding: 0n, reserveBps: 1000, liabilities: 0n, commitments: 0n, maxAdvanceByLiquidity: 90_000n * T, ownerThreshold: 20_000n * T, agentLimit: 30_000n * T },
     group: { buyerOrg: "acme", exposure: 0n, cap: 50_000n * T, headroom: 50_000n * T },
     buyerHistory: { reflections: 0, pdBps: 100 },
+    runway: { accountId: "0.0.1", balanceHbar: 50, status: "OK", decisionsLeft: 30, operatingCostMultiplier: 1 },
     payout: { ens: `0x${"aa".repeat(20)}`, registry: `0x${"aa".repeat(20)}`, source: "ens:test#accepted.payout", match: true },
     candidates: [{ label: "full face", advance: face, quote: q(face), liquidity: { C: 0n, A: 0n, R: 0n, L: 0n, P: 0n, slack: 0n } }],
     ...over,
@@ -58,6 +59,9 @@ describe("challenger hard objections", () => {
   it("flags a supplier payout that differs from the ENS record (T7)", () => {
     const o = hardObjections(obs({ payout: { ens: `0x${"bb".repeat(20)}`, registry: `0x${"aa".repeat(20)}`, source: "ens:test#accepted.payout", match: false } }), fund(10_000n * T));
     expect(o.some((x) => x.startsWith("supplier payout mismatch"))).toBe(true);
+  });
+  it("flags a runway shutdown", () => {
+    expect(hardObjections(obs({ runway: { accountId: "0.0.1", balanceHbar: 2, status: "SHUTDOWN", decisionsLeft: 0, operatingCostMultiplier: 1 } }), fund(10_000n * T)).some((x) => x.includes("runway SHUTDOWN"))).toBe(true);
   });
   it("flags an already pledged obligation and advance above face", () => {
     expect(hardObjections(obs({ pledged: true }), fund(10_000n * T)).some((x) => x.includes("already pledged"))).toBe(true);
