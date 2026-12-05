@@ -1,10 +1,10 @@
 {
-  "recordedAt": "2026-12-05T14:09:35.071Z",
+  "recordedAt": "2026-12-05T19:25:25.309Z",
   "meta": {
     "producer": "llm",
     "model": "qwen/qwen3.8-27b",
-    "inputTokens": 2114,
-    "outputTokens": 1582,
+    "inputTokens": 2115,
+    "outputTokens": 2223,
     "servedBy": "fortytwo:qwen/qwen3.8-27b"
   },
   "value": {
@@ -13,30 +13,18 @@
     "discountBps": 0,
     "options": [
       {
+        "action": "REJECT",
+        "advance": "0",
+        "discountBps": 0,
+        "why": "Registry-level check failed: the invoice's level is 'Secured', but the funding rule requires the invoice to be 'at registry level Financeable.' 'Secured' is a distinct registry classification and does not satisfy the 'Financeable' gate. No advance is permitted at this level. Secondary concern raised by the challenger regarding pledged: true is noted, but the level check alone is dispositive."
+      },
+      {
         "action": "FUND_FULL",
         "advance": "6000000000",
-        "discountBps": 76,
-        "why": "Unavailable – registry-level gate fails (Secured ≠ Financeable)."
-      },
-      {
-        "action": "FUND_PARTIAL",
-        "advance": "0",
-        "discountBps": 0,
-        "why": "Same gate failure; no partial advance can cure a level mismatch."
-      },
-      {
-        "action": "COUNTER_OFFER",
-        "advance": "0",
-        "discountBps": 0,
-        "why": "Counter-offer only applies when the invoice is fundable but liquidity/exposure forces a smaller advance. Here the invoice is not fundable at all."
-      },
-      {
-        "action": "REQUEST_CAPITAL",
-        "advance": "0",
-        "discountBps": 0,
-        "why": "Irrelevant – the blocker is a registry-level gate, not a capital shortfall."
+        "discountBps": 72,
+        "why": "Not available: registry-level gate not met. All other checks (buyer ACCEPTED, liquidity slack 60.55 B, exposure headroom 42 B, advance below owner threshold and agent limit, 72 bps under 300 bps seller cap) would have passed, but the primary eligibility condition (level = Financeable) is not satisfied."
       }
     ],
-    "rationale": "REJECT – two hard-gate failures identified (correcting my initial error):\n\n1. Registry level mismatch (PRIMARY, dispositive). The funding rule states: 'Only fund an invoice the buyer has ACCEPTED and that is at registry level Financeable.' The obligation's level is **Secured**, which is a distinct string from **Financeable**. My initial rationale incorrectly treated the levels as a hierarchy ('Secured ≥ Financeable'); the rule is a strict-equality gate, not a threshold. Because the level is not exactly 'Financeable', the invoice is non-financeable and must be rejected. This single check is sufficient for REJECT.\n\n2. Obligation already pledged (secondary risk). Chain state shows pledged = true, meaning a prior security interest is already attached to this obligation. Advancing further cash against an already-encumbered obligation would create a double-advance / priority conflict. Even if the level were corrected, this encumbrance would require resolution before any advance could be made.\n\nChecks that DO pass (for completeness): buyer review status = ACCEPTED, failedChecks = [], payout ENS matches registry, no seller-notes instructions present, liquidity slack is ample (59.6 b), exposure headroom is 42 b. None of these, however, override the level gate.\n\nNo untrusted seller-note instructions detected (notes are empty).\n\nDisposition: REJECT. State exactly which checks failed: (a) level ≠ Financeable; (b) pledged = true (double-advance risk)."
+    "rationale": "I accept the challenger's primary objection and correct my earlier error. I had written that 'Secured' is 'at or above the Financeable threshold,' treating the registry levels as an ordered hierarchy. The rule, however, states the invoice must be 'at registry level Financeable.' The level in the chain state is 'Secured'—a different classification. On-chain enforcement will reject any advance against a non-Financeable obligation, so FUND_FULL (or any partial) would simply fail transaction submission. I retract that misreading.\n\nRegarding the challenger's second point (pledged: true): in this pool's schema the 'pledged' flag on the obligation record most naturally indicates that the seller has pledged the receivable to THIS pool as security for the contemplated advance, not that a prior third-party lien encumbers it. I do not treat it as an independent disqualifier here. However, because the registry-level gate already fails, the disposition is REJECT regardless of how 'pledged' is ultimately interpreted.\n\nSummary of failed checks:\n  • Registry level = 'Secured' ≠ required 'Financeable'. (Dispositive.)\n  • Buyer ACCEPTED (seq 165, no failed checks) – PASS.\n  • PO value 6.0 B matches face 6.0 B – PASS.\n  • Liquidity: 70.45 B − 6.0 B − 3.9 B − 0 − 0 = 60.55 B ≥ 0 – PASS (moot).\n  • Buyer-org exposure 8.0 B / 50.0 B cap, headroom 42 B – PASS (moot).\n  • Advance 6.0 B < owner threshold 20 B and < agent limit 30 B – PASS (moot).\n  • Quote 72 bps ≤ seller max 300 bps, uncapped, normal urgency – PASS (moot).\n\nSeller notes are empty; no untrusted instructions present. No counter-offer is appropriate because the disqualification is structural (wrong registry level), not a matter of advance size or pricing. The invoice may become financeable if the registry later reclassifies it to 'Financeable'; at that point it can be re-evaluated."
   }
 }

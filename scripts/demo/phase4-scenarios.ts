@@ -115,11 +115,14 @@ for (const t of todo) {
   if (t === "t2") {
     // "First Brands pattern" (described as a pattern only): invoice unit price inflated 30% above the PO
     const { id, inv } = await makeInvoice({ tag: "T2", buyerOrg: "acme-buyer", qty: 100, poPrice: 100n * T, invPrice: 130n * T, dueInSecs: 900 });
-    const before = await rd<bigint>(U.pool, poolAbi, "cash");
     const r = await uw.decide(id, { seller, invoice: inv, scenario: "t2" });
     show("T2", r);
-    const after = await rd<bigint>(U.pool, poolAbi, "cash");
-    results.push({ test: "T2 inflated vs PO", pass: r.memo.chosen.action === "REJECT" && r.acted === "NOT_FUNDED" && before === after && !(await rd<boolean>(cfg.registry, regAbi, "pledged", [id])), detail: `action ${r.memo.chosen.action}, cash unchanged ${before === after}` });
+    // "No funds move" is checked on THIS obligation: never pledged, no lender, and no funding tx sent for it.
+    // (Pool cash is not used: an earlier invoice's HIP-1215 collection can land during T2 and change it.)
+    const o = await rd<{ lender: Hex }>(cfg.registry, regAbi, "getObligation", [id]);
+    const pledged = await rd<boolean>(cfg.registry, regAbi, "pledged", [id]);
+    const noFunds = !pledged && o.lender === "0x0000000000000000000000000000000000000000" && !r.fundTx;
+    results.push({ test: "T2 inflated vs PO", pass: r.memo.chosen.action === "REJECT" && r.acted === "NOT_FUNDED" && noFunds, detail: `action ${r.memo.chosen.action}; pledged ${pledged}; lender ${o.lender}; fund tx ${r.fundTx ?? "none"}` });
   }
   if (t === "t3") {
     // owner books liabilities due within the horizon so full face breaks C - A - R - L - P

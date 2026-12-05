@@ -1,17 +1,17 @@
 {
-  "recordedAt": "2026-12-05T14:09:04.121Z",
+  "recordedAt": "2026-12-05T19:24:52.860Z",
   "meta": {
     "producer": "llm",
     "model": "qwen/qwen3.8-27b",
-    "inputTokens": 1561,
-    "outputTokens": 1533,
+    "inputTokens": 1594,
+    "outputTokens": 955,
     "servedBy": "fortytwo:qwen/qwen3.8-27b"
   },
   "value": {
     "verdict": "DISAGREE",
     "objections": [
-      "DISAGREE — Registry level is **Secured**, but the funding rule requires **Financeable**. The Underwriter's rationale incorrectly asserts that Secured is 'at or above the Financeable threshold'; it is not. This is a hard gate failure.",
-      "DISAGREE — The obligation is already **pledged to a lender** (pledged = true). Advancing further cash against an encumbered, pledged obligation would create a double-advance / priority conflict. The Underwriter lists pledging as a positive in its rationale, which is the opposite of the correct interpretation."
+      "Registry level is 'Secured', but funding requires the 'Financeable' level. The Underwriter's rationale incorrectly asserts that Secured is 'at or above the Financeable threshold'; the deterministic rule explicitly states funding requires Financeable and Secured does not satisfy that requirement. The obligation is not financeable at its current registry level.",
+      "The obligation is already pledged (pledged: true), meaning the collateral is already encumbered to another lender. Advancing a second claim against already-pledged collateral violates the single-encumbrance principle and would create a seniority conflict. The Underwriter's rationale mentions the collateral is pledged as a positive ('the collateral is pledged'), inverting what is actually a disqualifying condition."
     ],
     "suggestedAction": "REJECT",
     "suggestedAdvance": "0"

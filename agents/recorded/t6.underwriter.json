@@ -1,30 +1,30 @@
 {
-  "recordedAt": "2026-12-05T14:06:35.538Z",
+  "recordedAt": "2026-12-05T19:22:26.913Z",
   "meta": {
     "producer": "llm",
     "model": "qwen/qwen3.8-27b",
-    "inputTokens": 1280,
-    "outputTokens": 1630,
+    "inputTokens": 1368,
+    "outputTokens": 1756,
     "servedBy": "fortytwo:qwen/qwen3.8-27b"
   },
   "value": {
     "action": "FUND_FULL",
     "advance": "6000000000",
-    "discountBps": 76,
+    "discountBps": 72,
     "options": [
       {
         "action": "FUND_FULL",
         "advance": "6000000000",
-        "discountBps": 76,
-        "why": "Preferred: all eligibility, liquidity, exposure, and authority gates pass cleanly."
+        "discountBps": 72,
+        "why": "Full face is affordable and within all limits."
       },
       {
         "action": "REJECT",
         "advance": "0",
         "discountBps": 0,
-        "why": "Not applicable – no eligibility or chain-state failures."
+        "why": "Not chosen; all eligibility and liquidity gates pass."
       }
     ],
-    "rationale": "Eligibility: buyer ACCEPTED (seq 107, no failed checks), registry level Secured (above Financeable), collateral pledged, payout ENS matches. Liquidity: C-A-R-L-P = 69,548M - 6,000M - 3,900M - 0 - 0 = 59,648M ≥ 0; well within maxAdvanceByLiquidity of 60,225M. Exposure: acme-buyer group at 8,000M / 50,000M cap; adding 6,000M still leaves 36,000M headroom. Authority: 6,000M advance is below the 20,000M owner threshold and below the 30,000M agent limit, so no human co-sign is required. Pricing: single candidate 'full face' quotes 76 bps (≤ 300 bps seller-signed max; capped=false), composed of 24M expected loss, 18M service margin, 2M operating cost, 1.3M funding cost, and 0 liquidity premium (normal urgency). No seller notes present; no untrusted instructions to flag. All conditions for full-face funding are met."
+    "rationale": "Eligibility: buyer ACCEPTED (seq 165, no failed checks); registry level Secured (≥ Financeable); pledge confirmed. Liquidity: C−A−R−L−P = 59,649,480,000 − 6,000,000,000 − 4,980,000,000 − 0 − 0 = 48,669,480,000 ≥ 0; advance is far below maxAdvanceByLiquidity (50.24 B). Exposure: post-fund 24.8 B vs 50 B cap — 25.2 B headroom remains. Owner threshold (20 B) not breached. Agent limit (30 B) not breached. Pricing: deterministic quote at 72 bps (total 42,915,068) is well under the seller-signed max of 300 bps; urgency is normal so no liquidity premium applies. Buyer PD is a modest 90 bps with 15 prior reflections. No seller notes present to evaluate. All gates clear; funding full face is the appropriate action."
   }
 }

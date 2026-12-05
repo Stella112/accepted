@@ -1,36 +1,36 @@
 {
-  "recordedAt": "2026-12-05T13:57:15.502Z",
+  "recordedAt": "2026-12-05T19:11:54.755Z",
   "meta": {
     "producer": "llm",
     "model": "qwen/qwen3.8-27b",
-    "inputTokens": 1266,
-    "outputTokens": 1525,
+    "inputTokens": 1356,
+    "outputTokens": 1741,
     "servedBy": "fortytwo:qwen/qwen3.8-27b"
   },
   "value": {
     "action": "FUND_FULL",
     "advance": "15000000000",
-    "discountBps": 74,
+    "discountBps": 70,
     "options": [
       {
         "action": "FUND_FULL",
         "advance": "15000000000",
-        "discountBps": 74,
-        "why": "All eligibility and risk checks pass; full face is within every cap."
+        "discountBps": 70,
+        "why": "All eligibility, liquidity, exposure, and authority checks pass; full face is affordable and the deterministic quote (70 bps) is well within the seller's signed 300 bps cap."
       },
       {
         "action": "FUND_PARTIAL",
         "advance": "15000000000",
-        "discountBps": 74,
-        "why": "Not needed; no cap is binding at full face."
+        "discountBps": 70,
+        "why": "Not needed – headroom (25 B) and liquidity slack (74.7 B) both comfortably exceed full face; no reason to truncate the seller's advance."
       },
       {
         "action": "REJECT",
         "advance": "0",
         "discountBps": 0,
-        "why": "N/A – invoice is accepted, financeable, unpledged, and payout-verified."
+        "why": "No checks failed: buyer ACCEPTED, level Financeable, PO matches, not pledged, payout address matches. Rejection would be incorrect."
       }
     ],
-    "rationale": "Eligibility: registry level is Financeable, buyer review is ACCEPTED with zero failed checks, obligation is not pledged, and payout addresses match. Liquidity: C − A − R − L − P = 83.382B − 15.0B − 3.38B − 0 − 0 = 65.002B ≥ 0 (well within the 74.82B maxAdvanceByLiquidity). Exposure: globex group exposure is 0 against a 25.0B cap, so the 15.0B advance fits comfortably (6.0B headroom remains). Authority: 15.0B is below the 20.0B owner threshold and below the 30.0B agent limit, so no human co-sign is required. Pricing: the deterministic quote for the full-face advance yields 74 bps (total cost 110,287,671 on 15,000,000,000 face), well under the seller's 300 bps ceiling; urgency is normal so no liquidity premium applies. Tenor is 1 day, buyer PD is 100 bps with zero reflections—low credit risk. Seller notes are empty; no untrusted instructions present. All gates clear → fund the full face."
+    "rationale": "Eligibility: buyer-ACCEPTED at Financeable level, PO value equals invoice face (15 000 000 000), not pledged, payout ENS/registry match confirmed. Liquidity: C − A − R − L − P = 92 296 680 000 − 15 000 000 000 − 2 580 000 000 − 0 − 0 = 74 716 680 000 ≥ 0; full face is comfortably within the 82 924 254 545 max. Exposure: globex group exposure is 0 against a 25 000 000 000 cap, so 15 000 000 000 leaves 10 000 000 000 headroom. Authority: advance 15 B < owner threshold 20 B and < agent limit 30 B, so no human sign-off is required. Pricing: deterministic quote returns 70 bps total (funding 3 287 671 + expected loss 54 000 000 + operating 2 000 000 + service margin 45 000 000 = 104 287 671 base units), which is below the seller's maxDiscountBps of 300 and not capped; urgency is 'normal' so no liquidity premium applies. Seller notes are empty; no untrusted instructions present. No reason to counter, request capital, or reject – fund at full face."
   }
 }
