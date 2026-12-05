@@ -1,0 +1,9 @@
+{
+  "account": "0x3E42928aA843b80a9b29498e417B67B132E1e2a0",
+  "owner": "0x401ec8E2FcdDE1E0d06688a6232c7bf02Bf965cF",
+  "broadcaster": "0x491BfC7712033C307c8da99D1968b6749470fEAA",
+  "recovery": "0x7C51250F246705dF49d8dABd6ad142cD2F891FEe",
+  "guardedTarget": "0x5B1A48196F33516e7C398597964272b2FaA54981",
+  "guardedSelector": "0xc7279f88",
+  "operationName": "ENS_SET_TEXT"
+}
