@@ -30,3 +30,11 @@
 | Bloxchain gotcha: SDK gas estimate starves the inner call; outer tx "succeeds" with inner status FAILED. Must pass explicit `gas` (15M used) and assert inner status | VERIFIED | txs 0x30a438b7…, 0xdbea2b35… inner FAILED; `cast run` showed OutOfGas |
 | Bloxchain: operation type = keccak256(operationName) | VERIFIED | node_modules/@bloxchain/contracts/core/lib/EngineBlox.sol:1266 |
 | BasicAccount uses the audited BasicFactory/BasicAccount path; AccountBlox / 1-second timelock NOT used (not in official catalog) | VERIFIED | official-deployed-addresses.json; SDK README |
+| S5: `@hashgraph/hedera-agent-kit` 4.2.0 installed; exports core plugins (account, token, consensus, EVM, + query plugins) and `allCorePlugins` | VERIFIED | node_modules/@hashgraph/hedera-agent-kit/dist/cjs/plugins.d.ts |
+| S5: SaucerSwap plugins listed as validated v4: `saucer-swap-plugin`, `hak-saucerswap-plugin` (testnet support not stated) | VERIFIED (listing only) | docs.hedera.com .../hedera-ai-agent-kit/plugins |
+| S5: SaucerSwap testnet has liquid WHBAR pools (WHBAR token 0.0.15058; e.g. USDC/HBAR pool 0.0.2661044); V2 SwapRouter 0.0.1414040 | VERIFIED (read-only API; no swap executed) | GET https://test-api.saucerswap.finance/pools (874 pools) ; docs.saucerswap.finance/developers/contracts |
+| S5: ERC-8004 identity plugin / registry address on Hedera testnet | FAILED (not found) | not in HAK README, HEDERAPLUGINS.md, docs.hedera.com plugin list, or npm search |
+| S6: x402.org facilitator advertises `exact` on `hedera:testnet`, feePayer 0.0.9185802 | VERIFIED | GET https://x402.org/facilitator/supported (2026-12-05) |
+| S6: Ax402 testnet facilitator | FAILED | testnet.facilitator.ax402.io returns 503 |
+| S6: `@x402/hedera` on npm, latest 2.33.0 | VERIFIED (exists; not installed) | registry.npmjs.org/@x402/hedera |
+| S6: end-to-end paid request on Hedera testnet | ASSUMED (deferred to Phase 7 SHOULD) | — |
