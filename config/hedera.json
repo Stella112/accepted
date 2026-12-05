@@ -19,5 +19,33 @@
     "TestToken": "0x2a086b887c3e40719c040fbe2e2439dbd1fd2e70c5be6072085e70b486319045",
     "ObligationRegistry": "0xacbef00a0fe45863c8ca7aa8173c02e8a70bec9060a1567db413dc0a3fdf320d"
   },
-  "deployedAt": "2026-12-05T11:31:33.867Z"
+  "deployedAt": "2026-12-05T11:31:33.867Z",
+  "phase2": {
+    "collection": "0x727492a86422f704a95827cd72158365e3e07e78",
+    "graceSecs": 60,
+    "lateFeeBps": 200,
+    "retryDelaySecs": 120,
+    "pools": {
+      "underwriter": {
+        "pool": "0xa621f301d3ad4504b44830e86d27b5ba0a5c28d4",
+        "guard": "0x2a4c19c8b4427cc4eca2a4adb6dc0db0fa7afceb",
+        "agent": "0x491BfC7712033C307c8da99D1968b6749470fEAA",
+        "agentEnv": "AGENT_PK_UNDERWRITER"
+      },
+      "competing-lender": {
+        "pool": "0x73637c127d02a9efefa23c17481154bf29c2c7ab",
+        "guard": "0x193d4dc66356b34587a6d861c2d876ffc07a997b",
+        "agent": "0x7a49CFDeAC5665Ba37073dcc6034D0e652b3dA5C",
+        "agentEnv": "AGENT_PK_COMPETING_LENDER"
+      }
+    },
+    "deployTxs": {
+      "Collection": "0x1220f36078cb8b987bae381ee7f1d4a6aee748c3125e8ab3b473a563c415f7a6",
+      "PolicyGuard:underwriter": "0xa9d659a38d9e1935dc4099f1dc4b069633cf7428140f34924dac840f15a9809c",
+      "FundingPool:underwriter": "0x583cfc09b87c083de719904543ed43a5e01289ef5f2815ba5eae087c635b9486",
+      "PolicyGuard:competing-lender": "0x281aae0ea1d02c75c10689b9690447faddae709422480d2ef9fc148c23d626e3",
+      "FundingPool:competing-lender": "0xe139b24031cba947b7adaa3bff0dc03a39546b8b920e115768430c7cd5784690"
+    },
+    "deployedAt": "2026-12-05T12:06:08.455Z"
+  }
 }

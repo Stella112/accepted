@@ -1,0 +1,29 @@
+{
+  "reason": "scheduled at exact due second; Hedera block.timestamp lag made collect() revert NotDue",
+  "collection": "0x06eef73ae8c7f4d1577a7a8ce40e37726b539497",
+  "graceSecs": 60,
+  "lateFeeBps": 200,
+  "retryDelaySecs": 120,
+  "pools": {
+    "underwriter": {
+      "pool": "0x2938fe86744883d466326751488f44af8f5eeaf6",
+      "guard": "0xcccfadb6b2b8df0bc986895a314d127e1af62b6c",
+      "agent": "0x491BfC7712033C307c8da99D1968b6749470fEAA",
+      "agentEnv": "AGENT_PK_UNDERWRITER"
+    },
+    "competing-lender": {
+      "pool": "0xb61cc8f527c0ee6b1bc020bfe46cd793d85b1147",
+      "guard": "0x37239f1056843e4091431a3c452e3ba7d365c2fc",
+      "agent": "0x7a49CFDeAC5665Ba37073dcc6034D0e652b3dA5C",
+      "agentEnv": "AGENT_PK_COMPETING_LENDER"
+    }
+  },
+  "deployTxs": {
+    "Collection": "0xd689bed43bef835e18b8786e707afe6c617c25e526ca8e51b5f747aee19228d4",
+    "PolicyGuard:underwriter": "0x2417e247b74d496b4ab25dfb6ffcd2dbbc98c756015fbfd98eb3bb7a323d081e",
+    "FundingPool:underwriter": "0xe1367b6b36a908eb9a8127ba7b37abfa6493dffe767b750bd2d2453ffa995be7",
+    "PolicyGuard:competing-lender": "0x630b72d0c3c5b95fb12634ff2bb98d17f2005687928415ccaf4d8f98c0fc626a",
+    "FundingPool:competing-lender": "0xfeaba1cbf357ab2596b2c54a1edba92004229b8166cec3bdac0510da82ed00ce"
+  },
+  "deployedAt": "2026-12-05T11:44:38.083Z"
+}

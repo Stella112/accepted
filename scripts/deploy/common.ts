@@ -45,6 +45,15 @@ export type HederaConfig = {
   orgs: Record<string, { orgId: Hex; signer: Hex; payout: Hex }>;
   deployTxs: Record<string, Hex>;
   deployedAt: string;
+  phase2?: {
+    collection: Hex;
+    graceSecs: number;
+    lateFeeBps: number;
+    retryDelaySecs: number;
+    pools: Record<string, { pool: Hex; guard: Hex; agent: Hex; agentEnv: string }>;
+    deployTxs: Record<string, Hex>;
+    deployedAt: string;
+  };
 };
 
 export function readConfig(): HederaConfig {

@@ -20,3 +20,10 @@ Verified (with evidence): forge test 39/39; accept tx 0xce5124f2…7e1a level Fi
 Failed / blocked: none. Note: forge not on default PATH (~/.foundry/bin); via_ir enabled for stack depth.
 Next: Phase 2 (PolicyGuard, FundingPool, Collection with HIP-1215; T1, T6, T9).
 Hours left to deadline: deadline 2026-12-06 18:00 Lagos.
+
+## 2026-12-05 (Lagos), Phase 2 end
+Done: PolicyGuard (G1-G5), FundingPool (atomic fund), Collection (HIP-1215 scheduled collect, late fee, self re-arm on short escrow, permissionless fallback). 69 forge tests. Two lender pools deployed.
+Verified (with evidence): T1, T6, T9 pass on Hedera testnet (TRUTH.md).
+Failed / blocked: two on-chain defects found and fixed during the gate (block.timestamp lag; nested schedule gas). Two superseded deployments retired and de-listed in the registry. Gate script's new on-chain revert-reason decoding not yet re-run live (decoded manually with cast).
+Next: Phase 3 (HCS lib, mirror reader, memo schema, buyer/seller agents, three-way match).
+Hours left to deadline: deadline 2026-12-06 18:00 Lagos.
