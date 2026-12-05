@@ -1,0 +1,23 @@
+{
+  "chainId": 296,
+  "registry": "0x0754c8ef8b2b477d89220774cf03448406bd579a",
+  "token": "0xb3bdf2718d1071e342687172adbaa6207a450735",
+  "admin": "0xcB7B6dbdA298C435B509D1BB9E7A035f727ac337",
+  "orgs": {
+    "acme-buyer": {
+      "orgId": "0x7bba1a4be3529256d835a14e089c153b4c2b090cab2b97f538d618f6b27d9768",
+      "signer": "0x965fB62b278691b13D4A56d791F2b069fe30786C",
+      "payout": "0xcB7B6dbdA298C435B509D1BB9E7A035f727ac337"
+    },
+    "sunrise-supplier": {
+      "orgId": "0x6cb579579912a74485a9c312e94af733b0c6b496996c0861e0599a571e65b699",
+      "signer": "0x7d29FDb5B6333785827Fa6c5A7b8bCd9fc44F6B3",
+      "payout": "0x401ec8E2FcdDE1E0d06688a6232c7bf02Bf965cF"
+    }
+  },
+  "deployTxs": {
+    "TestToken": "0x2a086b887c3e40719c040fbe2e2439dbd1fd2e70c5be6072085e70b486319045",
+    "ObligationRegistry": "0xacbef00a0fe45863c8ca7aa8173c02e8a70bec9060a1567db413dc0a3fdf320d"
+  },
+  "deployedAt": "2026-12-05T11:31:33.867Z"
+}

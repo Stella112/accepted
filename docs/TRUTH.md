@@ -38,3 +38,9 @@
 | S6: Ax402 testnet facilitator | FAILED | testnet.facilitator.ax402.io returns 503 |
 | S6: `@x402/hedera` on npm, latest 2.33.0 | VERIFIED (exists; not installed) | registry.npmjs.org/@x402/hedera |
 | S6: end-to-end paid request on Hedera testnet | ASSUMED (deferred to Phase 7 SHOULD) | — |
+| P1: test token = plain ERC-20 (TestToken, 6 dp, tUSD) on Hedera EVM, not HTS (decision: no association needed; standard transferFrom) | VERIFIED | deploy tx 0x2a086b887c3e40719c040fbe2e2439dbd1fd2e70c5be6072085e70b486319045 @ 0xb3bdf2718d1071e342687172adbaa6207a450735 |
+| P1: ObligationRegistry deployed on Hedera testnet | VERIFIED | tx 0xacbef00a0fe45863c8ca7aa8173c02e8a70bec9060a1567db413dc0a3fdf320d @ 0x0754c8ef8b2b477d89220774cf03448406bd579a |
+| P1: forge test (ObligationRegistry + TestToken) 39/39 green incl. every revert path | VERIFIED | `forge test` 2026-12-05 |
+| P1 GATE: buyer EIP-712 acceptance relayed by seller; level -> Financeable; PO qty 60 consumed; receipt marked used | VERIFIED | accept tx 0xce5124f24df40247c7c64535715358a37b15247a7a208797c71f536c13177e1a (obligation 0xd0f14df5…02fc) |
+| Hedera EVM: OZ 5.6.1 EIP712/ECDSA (ecrecover) works; block.chainid = 296 in the domain | VERIFIED | same accept tx |
+| HBAR transfer to EVM alias auto-creates the account and it can then send EVM txs via the relay | VERIFIED | transfer 0.0.10483052@1796470267.664619487; buyer/seller txs above |
