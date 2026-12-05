@@ -2,5 +2,6 @@
   "name": "accepted-demo.eth",
   "resolver": "0x5B1A48196F33516e7C398597964272b2FaA54981",
   "spikeTextWriterContract": "0x29622ff5ca4f41b957CB2B8dC4a388103B6d3780",
-  "_source": "ENS contract addresses come from @ensdomains/ensjs@5.4.0 addEnsContracts(sepolia); not hard-coded"
+  "_source": "ENS contract addresses come from @ensdomains/ensjs@5.4.0 addEnsContracts(sepolia); not hard-coded",
+  "subregistry": "0xB5D9Eba8a91BD15b3f1b34bAcC9717f9cDD8995a"
 }
