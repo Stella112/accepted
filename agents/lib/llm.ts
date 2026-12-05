@@ -31,7 +31,7 @@ class NonRetryable extends Error {}
 
 export async function structured<S extends z.ZodType>(
   schema: S,
-  args: { role: string; scenario: string; system: string; user: string; maxTokens?: number },
+  args: { role: string; scenario: string; system: string; user: string; maxTokens?: number; model?: string },
 ): Promise<{ value: z.infer<S>; meta: LlmMeta }> {
   const file = new URL(`${args.scenario}.${args.role}.json`, RECORD_DIR);
   if (mockMode()) {
@@ -41,7 +41,7 @@ export async function structured<S extends z.ZodType>(
   }
   const apiKey = envOpt("FORTYTWO_API_KEY") ?? need("ANTHROPIC_API_KEY");
   const baseUrl = envOpt("LLM_BASE_URL") ?? DEFAULT_BASE_URL;
-  const model = need("LLM_MODEL");
+  const model = args.model ?? need("LLM_MODEL");
   const jsonSchema = z.toJSONSchema(schema) as Record<string, unknown>;
   delete jsonSchema.$schema;
   const body = {

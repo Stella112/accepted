@@ -11,6 +11,7 @@ import { structured, type LlmMeta } from "../lib/llm.js";
 import { ACTIONS, MemoSchema, memoHash, type Memo } from "../lib/memo.js";
 import { DEFAULT_PD_BPS, LGD_BPS, observe, toJsonSafe, type Observation, type PoolView } from "../lib/observe.js";
 import { expectedLoss } from "../lib/risk.js";
+import { modelForRunway } from "../lib/runway.js";
 import { challenge, hardObjections, type Challenge } from "../challenger/index.js";
 import type { SellerAgent } from "../seller/index.js";
 import type { Invoice } from "../lib/match.js";
@@ -90,7 +91,9 @@ export class UnderwriterAgent {
     // OBSERVE
     let obs = await observe(id, this.lender);
     // REASON
-    const first = await structured(DecisionSchema, { role: "underwriter", scenario: ctx.scenario, system: SYSTEM, user: factsPrompt(obs) });
+    const model = modelForRunway(obs.runway.status); // adaptive: cheaper model when HBAR runway is LOW
+    if (model) console.log(`[underwriter] runway LOW -> switching to cheaper model ${model}`);
+    const first = await structured(DecisionSchema, { role: "underwriter", scenario: ctx.scenario, system: SYSTEM, user: factsPrompt(obs), model });
     llm.push(first.meta);
     let d = first.value;
     // CHALLENGE
@@ -101,6 +104,7 @@ export class UnderwriterAgent {
       rechecked = true;
       const again = await structured(DecisionSchema, {
         role: "underwriter-recheck",
+        model,
         scenario: ctx.scenario,
         system: SYSTEM,
         user: factsPrompt(obs, ["", "YOUR FIRST PROPOSAL:", JSON.stringify(d, null, 1), "", "THE CHALLENGER DISAGREED:", ...ch.challenge.objections.map((o) => `- ${o}`), "Re-check. Fix the problems or reject."]),

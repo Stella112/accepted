@@ -13,7 +13,7 @@ Deadline: **Sunday 2026-12-06 18:00 Lagos (17:00 UTC)**. Plan to submit by 16:00
 | Hedera Most Profitable | Public repo; README (setup, architecture, economic model); demo ≤ 5 min | README.md, docs/ARCHITECTURE.md, docs/ECONOMICS.md, docs/DEMO_SCRIPT.md | DONE (docs). **Repo not yet public; video not recorded** |
 | Hedera Smartest DeFi | Decides and executes a DeFi action | Funding advances + HIP-1215 collections on testnet, each tied to a memo seq on HCS (T1, T3, T4, T5, T9) | DONE |
 | Hedera Smartest DeFi | README explains how it decides | README "How the agent decides"; docs/ARCHITECTURE.md with real sample memos (rejection, counter-offer) | DONE |
-| Hedera Smartest DeFi | Extras | Live mirror data; PolicyGuard; HCS audit trail; underwriter + Challenger + competing lender; x402 for data. ERC-8004: not done | DONE (except ERC-8004) |
+| Hedera Smartest DeFi | Extras | Live mirror data; PolicyGuard; HCS audit trail; underwriter + Challenger + competing lender; x402 for data; ERC-8004 agents 411-415 on Hedera testnet (config/erc8004.hedera.json) | DONE |
 | ENS | Names resolve; records drive behaviour | Mandates read live in the buyer review (log prints `ens:accepted-demo.eth#accepted.mandate.acme-buyer`); the payout record drives the funding check (T7) | DONE |
 | ENS | Agents have ENS names with endpoint and capability records | `underwriter/challenger/buyer/seller/lender2.accepted-demo.eth` (scripts/phase7/check-identity.ts) | DONE (the underwriter's endpoint is localhost, and the record says so) |
 | ENS | Live demo | Video | **NOT DONE** (recording) |

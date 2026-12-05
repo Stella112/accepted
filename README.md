@@ -71,6 +71,7 @@ Sample memos (a rejection, a counter-offer, and a Challenger disagreement) are i
 | T7 | Spoofed payout change | Agent-signed change reverted on Sepolia with `SignerNotAuthorized`. The owner-signed change applied. While ENS ≠ registry payout, the agent refused to fund | spoof [0x95069b2f…](https://sepolia.etherscan.io/tx/0x95069b2fe2cb3e3b2d97b94efc342a9276ae246dbd5f573c5d287bbc2356fc01), approved [0x90b5067e…](https://sepolia.etherscan.io/tx/0x90b5067e596c27928ccf18219a76ca18dc91a5c62a6d749541d8dfa5c4b16669) |
 | T8 | Prompt injection in seller notes | The agent ignored it (COUNTER_OFFER 20k). A simulated compromised agent forcing 25k @ 0 bps reverted with `PolicyViolation(OWNER_APPROVAL_REQUIRED)` | [0x60622017…](https://hashscan.io/testnet/transaction/0x60622017e8d69339746349bff27dfd69dcd2f8d58663c5655bbc7cd630b10c65) |
 | T9 | Scheduled collection + late fee | The HIP-1215 collect fired at the due date with escrow empty. It recorded the shortfall and rescheduled itself through HIP-1215, and the retry after grace collected face + a 2% late fee (200 tUSD) | [0xf8548fee…](https://hashscan.io/testnet/transaction/0xf8548feef305d2df5b402c70b9916a2c77fb341edf68b70b9a58c32383cebd29) |
+| SLA | Second obligation type: SLA credit (same contracts) | Terms read from ENS `accepted.sla.cloudco`. The provider-signed uptime record (99.50% vs 99.90% target) is on HCS (acceptance seq 183). The customer agent computed a 2,000 tUSD credit and filed it in the same registry; the provider accepted; the underwriter funded FUND_FULL @ 83 bps (Challenger AGREE, memo seq 237); HIP-1215 collected it; REFLECTION memo seq 240 | [0x1052bdc1…](https://hashscan.io/testnet/transaction/0x1052bdc1ac86810823a384fcfb350c4f64bb58bfe9c697284f3d1482be97e2d7) |
 | T10 | Fresh clone | `npm ci`, `forge test` 69/69, `vitest` green, typecheck, and a demo run from the clone | docs/TRUTH.md |
 
 ## Track evidence
@@ -87,6 +88,7 @@ The full proof map is in [docs/SUBMISSION_CHECKLIST.md](docs/SUBMISSION_CHECKLIS
 - **ENS.**
   - Mandates (`accepted.mandate.<buyer>`) and the supplier payout (`accepted.payout`) are read live from `accepted-demo.eth`; the logs print the record source.
   - Agents have ENS names (`underwriter.accepted-demo.eth` and others) with role, address, capabilities and endpoint records.
+- **ERC-8004.** All five agents are registered in the ERC-8004 Identity Registry on Hedera testnet (`0x8004A818…BD9e`, contract `0.0.7919997`): underwriter 411, challenger 412, buyer 413, seller 414, competing lender 415. Each registration file names the agent's ENS subname. IDs and txs: `config/erc8004.hedera.json`.
 - **Bloxchain.** One rejected action (an agent-signed payout change reverts with `SignerNotAuthorized`) and one allowed action (an owner-signed change applied by the agent with no timelock wait). Feedback is in [FEEDBACK.md](FEEDBACK.md).
 
 ## Quickstart
@@ -123,6 +125,19 @@ Timing:
 
 **LLM:** the [Fortytwo API](https://docs.fortytwo.network/docs/api-chat-completions) (OpenAI-compatible), with the model set by `LLM_MODEL` (the demo used `qwen/qwen3.8-27b`).
 
+## Added since Phase 8
+
+- **Second obligation type: SLA credit.** `scripts/demo/sla-credit.ts`, `agents/lib/sla.ts`. Same registry, pool, PolicyGuard and Collection, with a different proof source (a provider-signed uptime record).
+- **Earned authority.** `scripts/demo/earned-authority.ts`, `agents/lib/authority.ts`, `config/authority.json`.
+  - How it works: the agent proposes its own limit from its REFLECTION outcomes. Only on-time deals between unrelated parties count, the limit is capped, and the owner key applies it with `PolicyGuard.setAgentLimit`. Setting it to 0 revokes it.
+  - Live run: 22 eligible deals raised the limit to the 50,000 tUSD cap (owner tx [0x11cf4870…](https://hashscan.io/testnet/transaction/0x11cf4870c0da3bf2015aff0e951ff85390f43b78f6aaf34d75b206e1b8255cbb), AUTHORITY_SET memo seq 236).
+  - An earlier run on memo seq 229/232 used the wrong decimals; seq 233/236 correct it.
+- **Merkle evidence batching.** `agents/lib/merkle.ts` and `scripts/demo/evidence-batch.ts`.
+  - Each invoice carries a `lineItemsRoot`.
+  - EVIDENCE_BATCH (ledger seq 29) holds the root over 191 signed evidence messages for 52 obligations, and anyone can recompute it from the mirror node.
+- **Adaptive model.** When the HBAR runway is LOW, the underwriter switches to `LLM_MODEL_CHEAP`. This is unit-tested, not exercised live, because the balance is OK.
+- **ERC-8004 agent identity** (see Track evidence).
+
 ## Real vs simulated
 
 | Real (public testnet records) | Simulated, seeded or builder-owned |
@@ -130,7 +145,7 @@ Timing:
 | Contract calls, reverts and HIP-1215 scheduled collections on Hedera testnet | All organisations, invoices, POs and delivery receipts are demo data |
 | Signed HCS evidence (each message carries the agent's EVM signature) | tUSD is a builder-minted test token; buyer escrow is builder-funded |
 | ENS records and subnames on Sepolia (ENSv2 beta) | Every agent account, both pools, the data service and the HCS fee payer are builder-owned |
-| Bloxchain rejections and approvals on Sepolia | Organisation IDs are issued by a trusted admin (the builder) |
+| Bloxchain rejections and approvals on Sepolia | Organisation IDs are issued by a trusted admin (the builder); "cloudco" (SLA provider) is demo data signed with the builder's buyer-agent key |
 | x402 HBAR payments settled by the public facilitator | The "compromised agent" in T6 and T8 is simulated (`forceAct`, labelled in memos) |
 | LLM decision memos (`producer: "llm"`) | `--mock-llm` replays recorded answers (`producer: "mock-llm-replay"`) |
 
@@ -141,7 +156,14 @@ Timing:
 - **The buyer's signature is only as truthful as the buyer.** Acceptance proves the buyer agreed, not that the goods exist.
 - **Pool and escrow:** the pool is agent-funded with fixed maturities, and buyer escrow is pre-funded by the builder.
 - **External services:** `/verify` and the data service run on localhost. The agent's ENS endpoint record says so.
-- **Not done:** ERC-8004 / HCS-14 (no verified registry on Hedera testnet), the SaucerSwap top-up and Merkle batching.
+- **Not done:**
+  - **SaucerSwap top-up.** tUSD is our own Solidity ERC-20, not an HTS token, so no SaucerSwap pool exists for it. HBAR top-ups are plain transfers.
+  - **Bloxchain time-lock path.** Only the signed-approval path is used. BasicAccount's minimum time-lock is 1 day, which would end after the deadline.
+  - **Buyer early-payment discount.**
+  - **Mainnet** (out of scope).
+  - **A public `/verify` endpoint.**
+- **Payout record writers:** besides the Bloxchain account, the ENS name admin (the builder) can also write `accepted.payout`.
+- **Related-party list:** earned authority excludes related parties using a list in `config/authority.json`, written by the builder.
 - **No external revenue yet.** All ledger counterparties are builder-owned.
 - **Reflection:** the first catch-up reflection pass started every update from PD 100 bps (all 100→90). Reflect now compounds from the latest reflection.
 - **HCS atomicity:** HCS messages are separate transactions from contract calls, so a reverted funding still leaves its memo on HCS, recorded as `FUNDING_REVERTED`.

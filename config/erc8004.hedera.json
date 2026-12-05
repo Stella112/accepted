@@ -1,0 +1,32 @@
+{
+  "registry": "0x8004A818BFB912233c491871b3d84c89A494BD9e",
+  "chainId": 296,
+  "agentRegistry": "eip155:296:0x8004A818BFB912233c491871b3d84c89A494BD9e",
+  "agents": {
+    "underwriter": {
+      "address": "0x491BfC7712033C307c8da99D1968b6749470fEAA",
+      "agentId": "411",
+      "evidence": "ownerOf(411) == underwriter (hashio eth_call); registration tx output lost in the first run"
+    },
+    "challenger": {
+      "address": "0x79E1CdE9Bdf1875BE34085642862c19f79a4a2EE",
+      "agentId": "412",
+      "tx": "https://hashscan.io/testnet/transaction/0x649b70f92a63018b6e38a645b4af251be0a0a0885ad9a5c5a991f6d3432a332c"
+    },
+    "buyer": {
+      "address": "0x965fB62b278691b13D4A56d791F2b069fe30786C",
+      "agentId": "413",
+      "tx": "https://hashscan.io/testnet/transaction/0xae3d58e7520af343282fda949d56f00a11dfc82e2520d49ecbb14e97d4bbb46d"
+    },
+    "seller": {
+      "address": "0x7d29FDb5B6333785827Fa6c5A7b8bCd9fc44F6B3",
+      "agentId": "414",
+      "tx": "https://hashscan.io/testnet/transaction/0x6afd7e538665194677f12157c97dcde1ce8af89b0fd16f83ceba4821d1169ea6"
+    },
+    "lender2": {
+      "address": "0x7a49CFDeAC5665Ba37073dcc6034D0e652b3dA5C",
+      "agentId": "415",
+      "tx": "https://hashscan.io/testnet/transaction/0x70a92860368a6d2cea80a01cafa610f89921ece535320b1b36d9d640e0f20dc6"
+    }
+  }
+}

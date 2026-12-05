@@ -92,3 +92,10 @@ Failed / blocked (Maris):
 - Ask the organizers about entering both Hedera tracks.
 Next: buffer. One uninterrupted `npm run demo` before recording (about 25 min).
 Hours left to deadline: ~19
+
+## 2026-12-05 22:00 Lagos
+Done: SLA-credit obligation type (live PASS), earned authority (live, owner-applied), Merkle evidence batching (live), adaptive cheap model (unit), ERC-8004 registration of all 5 agents (live).
+Verified (with evidence): docs/TRUTH.md P9 rows. forge 69/69, vitest 45/45, typecheck clean.
+Failed / blocked: SaucerSwap dropped (no pool for our ERC-20). Not built, needs Maris: mainnet, public /verify host, time-lock path, ENS admin role revocation, early-payment discount.
+Next: Maris records video; optional full demo re-run.
+Hours left to deadline: ~20

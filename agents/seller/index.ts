@@ -3,6 +3,7 @@
 import type { Hex } from "viem";
 import { artifact, mined, publicClient, readConfig, wallet } from "../../scripts/deploy/common.js";
 import { signAndPublish, type Published } from "../lib/hcs.js";
+import { lineItemsRoot } from "../lib/merkle.js";
 import { buyerRef, docHash, orgId, poLineId, receiptKey, termsHash, type Invoice } from "../lib/match.js";
 
 const ROLE = "seller";
@@ -52,6 +53,7 @@ export class SellerAgent {
       notes: inv.notes ?? "",
       termsHash: termsHash(inv),
       documentHash: docHash(inv),
+      lineItemsRoot: lineItemsRoot(inv), // Merkle root of line items (sorted-pair keccak, OZ MerkleProof compatible)
       registerTx,
     });
     return { id, registerTx, hcs };

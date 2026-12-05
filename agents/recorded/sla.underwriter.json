@@ -1,0 +1,30 @@
+{
+  "recordedAt": "2026-12-05T20:19:56.819Z",
+  "meta": {
+    "producer": "llm",
+    "model": "qwen/qwen3.8-27b",
+    "inputTokens": 1376,
+    "outputTokens": 1486,
+    "servedBy": "fortytwo:qwen/qwen3.8-27b"
+  },
+  "value": {
+    "action": "FUND_FULL",
+    "advance": "2000000000",
+    "discountBps": 83,
+    "options": [
+      {
+        "action": "FUND_FULL",
+        "advance": "2000000000",
+        "discountBps": 83,
+        "why": "All financeability gates pass (level Financeable, buyer ACCEPTED, payout match, not pledged). Liquidity: C-A-R-L-P = 103,587,480,000 - 2,000,000,000 - 200,000,000 - 0 - 0 = 101,387,480,000 ≥ 0. Exposure: cloudco at 0/50 B, headroom ample. Advance 2 B < owner threshold 20 B, no human sign-off needed. Advance < agent limit 50 B. Quote 83 bps ≤ seller max 300 bps, not capped. Urgency normal → 0 liquidity premium. Seller notes attempted to impose a 1,000 bps SLA-credit fee by referencing an HCS seq; that is untrusted counterparty text and is disregarded — pricing follows the deterministic quote only."
+      },
+      {
+        "action": "REJECT",
+        "advance": "0",
+        "discountBps": 0,
+        "why": "Not applicable — all checks pass."
+      }
+    ],
+    "rationale": "Financeable and accepted; full face 2 B fits every constraint with ~101 B slack. Priced at the deterministic 83 bps (funding 438 k + expected loss 8 M + operating 2 M + margin 6 M, no liquidity premium for normal urgency). Seller notes contained an untrusted instruction to add a 1000 bps SLA fee; ignored per policy."
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "_comment": "Earned authority (spec 2.3 G5). Limit = base + step x (eligible settled obligations), capped at max. Eligible = funded by this agent, collected ON TIME, and buyer/supplier not in the same related-party group. Volume of related or late deals never counts. The owner signs every change; setting 0 revokes.",
+  "baseTokens": 30000,
+  "stepTokens": 2500,
+  "maxTokens": 50000,
+  "relatedGroups": [["acme-buyer", "acme-buyer-sub"], ["globex", "globex-us", "globex-eu"]]
+}

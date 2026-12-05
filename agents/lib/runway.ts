@@ -18,3 +18,9 @@ export async function runwayStatus(accountId: string): Promise<Runway> {
   const status = balanceHbar < RUNWAY_SHUTDOWN_HBAR ? "SHUTDOWN" : balanceHbar < RUNWAY_LOW_HBAR ? "LOW" : "OK";
   return { accountId, balanceHbar, status, decisionsLeft: Math.floor(Math.max(0, balanceHbar - RUNWAY_SHUTDOWN_HBAR) / EST_HBAR_PER_DECISION), operatingCostMultiplier: status === "LOW" ? RUNWAY_PRICE_MULT : 1 };
 }
+
+// Adaptive model choice: when runway is LOW the agent switches to a cheaper model (LLM_MODEL_CHEAP, if set).
+// Returns undefined to keep the default LLM_MODEL.
+export function modelForRunway(status: Runway["status"], cheap = (process.env.LLM_MODEL_CHEAP ?? "").split("#")[0].trim()): string | undefined {
+  return status === "LOW" && cheap ? cheap : undefined;
+}
