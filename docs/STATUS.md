@@ -34,3 +34,10 @@ Verified (with evidence): T1 chain on HCS with all signatures valid, memo before
 Failed / blocked: none. Memo is rule-based placeholder until Phase 4. Mandate check from ENS lands in Phase 5.
 Next: Phase 4 (LLM underwriter + Challenger + reflect + --mock-llm; T2, T3, T4, T5, T8). Need LLM_MODEL value from Maris.
 Hours left to deadline: deadline 2026-12-06 18:00 Lagos.
+
+## 2026-12-05 (Lagos), Phase 4 in progress, BLOCKED on API key
+Done: llm.ts (structured output via betaZodOutputFormat + zod re-validation, retries, server-side refusal fallback "default", --mock-llm replay from agents/recorded/), observe.ts (all facts deterministic), Challenger (hard rule objections + LLM critique; hard objections force DISAGREE), Underwriter loop (reason -> challenge -> re-check or forced REJECT -> guard dry-run -> memo on HCS -> act incl. seller counter-offer policy -> reflect), scenario runner for T2/T3/T4/T5/T8. vitest 25/25.
+Verified (with evidence): unit tests only. No live LLM call has succeeded.
+Failed / blocked: ANTHROPIC_API_KEY rejected (401 invalid x-api-key; key prefix sk-ft-v1-, Anthropic keys start sk-ant-). See BLOCKERS.md.
+Next: with a valid key, run scripts/demo/phase4-scenarios.ts live (records replays), then verify --mock-llm.
+Hours left to deadline: deadline 2026-12-06 18:00 Lagos.

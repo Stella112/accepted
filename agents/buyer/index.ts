@@ -56,7 +56,7 @@ export class BuyerAgent {
   async review(obligationId: Hex, inv: Invoice, po: PurchaseOrder, receipts: DeliveryReceipt[]): Promise<{ match: MatchResult; hcs: Published; acceptTx?: Hex }> {
     const match = await threeWayMatch(inv, po, receipts, this.address, await this.onchainContext(inv, po));
     if (!match.ok) {
-      const hcs = await signAndPublish(this.w.account, ROLE, "acceptance", "INVOICE_REJECTED", { obligationId, invoiceNumber: inv.invoiceNumber, termsHash: termsHash(inv), version: inv.version, checks: match.checks });
+      const hcs = await signAndPublish(this.w.account, ROLE, "acceptance", "INVOICE_REJECTED", { obligationId, invoiceNumber: inv.invoiceNumber, termsHash: termsHash(inv), version: inv.version, invoiceValue: match.invoiceValue, poValueForLines: match.poValueForLines, checks: match.checks });
       return { match, hcs };
     }
     const o = (await publicClient.readContract({ address: this.cfg.registry, abi: this.regAbi, functionName: "getObligation", args: [obligationId] })) as { termsHash: Hex; version: number; amount: bigint; dueDate: bigint; refsHash: Hex };
@@ -69,7 +69,7 @@ export class BuyerAgent {
     });
     const acceptTx = await this.w.writeContract({ address: this.cfg.registry, abi: this.regAbi, functionName: "accept", args: [obligationId, o.termsHash, o.version, sig], gas: 600_000n });
     await mined(acceptTx, `buyer accept ${inv.invoiceNumber} (EIP-712)`);
-    const hcs = await signAndPublish(this.w.account, ROLE, "acceptance", "INVOICE_ACCEPTED", { obligationId, invoiceNumber: inv.invoiceNumber, termsHash: o.termsHash, version: o.version, eip712Signature: sig, acceptTx, checks: match.checks });
+    const hcs = await signAndPublish(this.w.account, ROLE, "acceptance", "INVOICE_ACCEPTED", { obligationId, invoiceNumber: inv.invoiceNumber, termsHash: o.termsHash, version: o.version, eip712Signature: sig, acceptTx, invoiceValue: match.invoiceValue, poValueForLines: match.poValueForLines, checks: match.checks });
     return { match, hcs, acceptTx };
   }
 

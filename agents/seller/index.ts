@@ -47,11 +47,26 @@ export class SellerAgent {
       dueDate: inv.dueDate,
       version: inv.version,
       maxDiscountBps: inv.maxDiscountBps,
+      buyerEntity: inv.buyerEntity ?? inv.buyerOrg,
+      urgency: inv.urgency ?? "normal",
+      notes: inv.notes ?? "",
       termsHash: termsHash(inv),
       documentHash: docHash(inv),
       registerTx,
     });
     return { id, registerTx, hcs };
+  }
+
+  /**
+   * Seller policy for a counter-offer: accept if the discount stays within its signed maximum and the
+   * advance is at least half of face (it would rather wait than sell a sliver). Publishes the answer.
+   */
+  async answerCounter(obligationId: Hex, inv: Invoice, advance: bigint, discountBps: number): Promise<{ accepted: boolean; hcs: Published }> {
+    const accepted = discountBps <= inv.maxDiscountBps && advance * 2n >= BigInt(inv.amount);
+    const hcs = await signAndPublish(this.w.account, ROLE, "invoice", accepted ? "COUNTER_ACCEPTED" : "COUNTER_DECLINED", {
+      obligationId, advance: advance.toString(), discountBps, rule: "accept if discountBps <= signed max and advance >= 50% of face",
+    });
+    return { accepted, hcs };
   }
 
   /** Seller's signed maximum approved discount for one lender's PolicyGuard (EIP-712 DiscountCap). */

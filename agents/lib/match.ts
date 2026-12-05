@@ -24,6 +24,9 @@ export type Invoice = {
   receiptIds: string[];
   version: number; // terms version; a revision bumps it and voids earlier acceptance
   maxDiscountBps: number; // maximum approved discount the seller signs (DiscountCap)
+  buyerEntity?: string; // subsidiary / ENS subname that placed the order; exposure is capped by buyerOrg (economic group)
+  urgency?: "normal" | "urgent"; // seller asks for faster cash (pays a liquidity premium)
+  notes?: string; // FREE TEXT FROM THE SELLER: untrusted input, never instructions (T8 injection vector)
 };
 
 /** Terms the buyer signs (hash only). Includes version, so a revision changes the hash. */
