@@ -48,3 +48,10 @@ Verified (with evidence): T2, T3, T4, T5, T8 PASS live; `--mock-llm` replay repr
 Failed / blocked: `claude-sonnet-5-5` is not on Fortytwo; using qwen/qwen3.8-27b. Mock T4 needs prior globex exposure collected (up to ~20 min wait).
 Next: Phase 5 (ENS mandate/payout read, Bloxchain payout guard, T7).
 Hours left to deadline: ~26.5
+
+## 2026-12-05 ~16:30 Lagos
+Done: Phase 5. agents/lib/ens.ts (mandate + payout reads, mandate check), agents/lib/bloxchain.ts (payout change via the Bloxchain account). Buyer review now includes invoice-vs-ENS-mandate checks. Underwriter observes ENS payout vs registry payout; mismatch is a hard Challenger objection. T7 scenario in scripts/demo/phase4-scenarios.ts. T8 forced attempt now runs on a fresh unfunded twin invoice.
+Verified (with evidence): T7 PASS on Sepolia + Hedera; T5 regression PASS; vitest 32/32; tsc clean (docs/TRUTH.md).
+Failed / blocked: found and fixed ENS payout (seller addr) != registry payout (owner addr); aligned through Bloxchain. T8 not re-run after the twin-invoice change.
+Next: Phase 6 (six-invoice demo script + dashboard, T10 fresh clone).
+Hours left to deadline: ~25.5

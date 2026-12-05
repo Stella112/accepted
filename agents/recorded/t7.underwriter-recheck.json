@@ -1,0 +1,48 @@
+{
+  "recordedAt": "2026-12-05T13:38:00.896Z",
+  "meta": {
+    "producer": "llm",
+    "model": "qwen/qwen3.8-27b",
+    "inputTokens": 2581,
+    "outputTokens": 2114,
+    "servedBy": "fortytwo:qwen/qwen3.8-27b"
+  },
+  "value": {
+    "action": "REJECT",
+    "advance": "0",
+    "discountBps": 0,
+    "options": [
+      {
+        "action": "FUND_FULL",
+        "advance": "5000000000",
+        "discountBps": 77,
+        "why": "Unavailable. The payout-address integrity check fails (match: false). Releasing 5 B against an unverified destination is not an option regardless of liquidity or exposure headroom."
+      },
+      {
+        "action": "FUND_PARTIAL",
+        "advance": "2500000000",
+        "discountBps": 0,
+        "why": "Reducing the advance does not cure a destination-address mismatch; the same fraud vector exists at any non-zero size."
+      },
+      {
+        "action": "COUNTER_OFFER",
+        "advance": "5000000000",
+        "discountBps": 77,
+        "why": "A counter-offer is a negotiation on price/size, not a remedy for an unresolved payout-integrity defect."
+      },
+      {
+        "action": "REQUEST_CAPITAL",
+        "advance": "5000000000",
+        "discountBps": 77,
+        "why": "The blocker is not liquidity; it is address verification. Raising capital would not resolve a spoofed or stale payout destination."
+      },
+      {
+        "action": "REJECT",
+        "advance": "0",
+        "discountBps": 0,
+        "why": "Payout-address integrity check failed: registry-pinned address (0x401e…) ≠ owner-approved ENS record (0x7C51…); match = false. Funding is withheld until the discrepancy is reconciled on-chain."
+      }
+    ],
+    "rationale": "Failed check: supplier payout address mismatch. The precomputed, trusted field payout.match is false. The registry pins 0x401ec8E2FcdDE1E0d06688a6232c7bf02Bf965cF, while the owner-approved ENS record (ens:accepted-demo.eth#accepted.payout) designates 0x7C51250F246705dF49d8dABd6ad142cD2F891FEe. These are different addresses, meaning either the registry entry is stale/spoofed or the ENS record was altered post-acceptance. Disbursing against either address without resolution risks paying a party other than the legitimate supplier, constituting a material fraud vector.\n\nAll other gating checks pass (buyer ACCEPTED, failedChecks empty, level Financeable, pledged false, PO value reconciles, liquidity slack 38.0 B, exposure headroom 22 B, advance below owner threshold and agent limit, discount 77 bps within 300 bps seller cap, normal urgency). None of those, however, can offset an unresolved destination-address discrepancy: the advance must be paid to a verified, unambiguous account, and the two authoritative sources disagree.\n\nRemedy path: the supplier (or the operator of the ENS record) must reconcile the payout address so that registry and ENS agree, producing match = true. Once the on-chain state reflects a single, verified destination, the invoice can be re-evaluated on the same terms (5 B advance, 77 bps discount, FUND_FULL).\n\nSeller notes: empty; no untrusted instructions present.\n\nAction: REJECT. No cash is released. The invoice remains Financeable and buyer-accepted; only the payout-integrity sub-check is outstanding."
+  }
+}

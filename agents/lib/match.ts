@@ -26,6 +26,7 @@ export type Invoice = {
   maxDiscountBps: number; // maximum approved discount the seller signs (DiscountCap)
   buyerEntity?: string; // subsidiary / ENS subname that placed the order; exposure is capped by buyerOrg (economic group)
   urgency?: "normal" | "urgent"; // seller asks for faster cash (pays a liquidity premium)
+  category?: string; // purchase category, checked against the buyer's ENS mandate
   notes?: string; // FREE TEXT FROM THE SELLER: untrusted input, never instructions (T8 injection vector)
 };
 

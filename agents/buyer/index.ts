@@ -1,10 +1,12 @@
 // Buyer agent: registers PO lines on-chain, signs delivery receipts (receiving key), runs the three-way
 // match (invoice vs PO vs signed receipt, plus on-chain PO remaining / receipt reuse), then either signs an
 // EIP-712 acceptance of the exact terms version and relays accept(), or publishes a rejection with reasons.
-// Mandate checks (spend cap, vendors, categories read from ENS) are added in Phase 5.
+// Invoice-vs-mandate leg: spend cap, vendors, categories and expiry are read live from the buyer's ENS
+// mandate record (accepted.mandate.<buyerOrg> on Sepolia), never hard-coded.
 import type { Hex } from "viem";
 import { artifact, mined, publicClient, readConfig, wallet } from "../../scripts/deploy/common.js";
 import { signAndPublish, type Published } from "../lib/hcs.js";
+import { checkMandate, readMandate } from "../lib/ens.js";
 import { docHash, orgId, poLineId, receiptDigest, receiptKey, termsHash, threeWayMatch, type DeliveryReceipt, type Invoice, type MatchResult, type PurchaseOrder, type ReceiptBody } from "../lib/match.js";
 
 const ROLE = "buyer";
@@ -54,9 +56,13 @@ export class BuyerAgent {
   }
 
   async review(obligationId: Hex, inv: Invoice, po: PurchaseOrder, receipts: DeliveryReceipt[]): Promise<{ match: MatchResult; hcs: Published; acceptTx?: Hex }> {
-    const match = await threeWayMatch(inv, po, receipts, this.address, await this.onchainContext(inv, po));
+    const base = await threeWayMatch(inv, po, receipts, this.address, await this.onchainContext(inv, po));
+    const { mandate, source: mandateSource } = await readMandate(inv.buyerOrg);
+    const mchecks = checkMandate(mandate, inv);
+    const match: MatchResult = { ...base, ok: base.ok && mchecks.every((c) => c.ok), checks: [...mchecks, ...base.checks] };
+    console.log(`buyer mandate from ${mandateSource}: ${mchecks.filter((c) => !c.ok).map((c) => c.name).join(",") || "all ok"}`);
     if (!match.ok) {
-      const hcs = await signAndPublish(this.w.account, ROLE, "acceptance", "INVOICE_REJECTED", { obligationId, invoiceNumber: inv.invoiceNumber, termsHash: termsHash(inv), version: inv.version, invoiceValue: match.invoiceValue, poValueForLines: match.poValueForLines, checks: match.checks });
+      const hcs = await signAndPublish(this.w.account, ROLE, "acceptance", "INVOICE_REJECTED", { obligationId, invoiceNumber: inv.invoiceNumber, termsHash: termsHash(inv), version: inv.version, invoiceValue: match.invoiceValue, poValueForLines: match.poValueForLines, mandateSource, checks: match.checks });
       return { match, hcs };
     }
     const o = (await publicClient.readContract({ address: this.cfg.registry, abi: this.regAbi, functionName: "getObligation", args: [obligationId] })) as { termsHash: Hex; version: number; amount: bigint; dueDate: bigint; refsHash: Hex };
@@ -69,7 +75,7 @@ export class BuyerAgent {
     });
     const acceptTx = await this.w.writeContract({ address: this.cfg.registry, abi: this.regAbi, functionName: "accept", args: [obligationId, o.termsHash, o.version, sig], gas: 600_000n });
     await mined(acceptTx, `buyer accept ${inv.invoiceNumber} (EIP-712)`);
-    const hcs = await signAndPublish(this.w.account, ROLE, "acceptance", "INVOICE_ACCEPTED", { obligationId, invoiceNumber: inv.invoiceNumber, termsHash: o.termsHash, version: o.version, eip712Signature: sig, acceptTx, invoiceValue: match.invoiceValue, poValueForLines: match.poValueForLines, checks: match.checks });
+    const hcs = await signAndPublish(this.w.account, ROLE, "acceptance", "INVOICE_ACCEPTED", { obligationId, invoiceNumber: inv.invoiceNumber, termsHash: o.termsHash, version: o.version, eip712Signature: sig, acceptTx, invoiceValue: match.invoiceValue, poValueForLines: match.poValueForLines, mandateSource, checks: match.checks });
     return { match, hcs, acceptTx };
   }
 

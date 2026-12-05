@@ -6,6 +6,8 @@ import { artifact, publicClient, readConfig } from "../../scripts/deploy/common.
 import { readTopic } from "./mirror.js";
 import { readTopics, type Envelope } from "./hcs.js";
 import { priceQuote, type Quote } from "./risk.js";
+import { readPayout } from "./ens.js";
+import { orgId } from "./match.js";
 
 const LEVELS = ["None", "Submitted", "Authenticated", "Accepted", "Verified", "Financeable", "Secured", "Settled"] as const;
 export const DEFAULT_PD_BPS = 100; // prior for a buyer with no history: 1% default over the tenor
@@ -25,6 +27,8 @@ export type Observation = {
   pool: { cash: bigint; outstanding: bigint; reserveBps: number; liabilities: bigint; commitments: bigint; maxAdvanceByLiquidity: bigint; ownerThreshold: bigint; agentLimit: bigint };
   group: { buyerOrg: string; exposure: bigint; cap: bigint; headroom: bigint };
   buyerHistory: { reflections: number; pdBps: number; lastReflectionSeq?: number };
+  /** supplier payout: ENS record (changed only via Bloxchain owner approval) vs the registry's payout used at funding */
+  payout: { ens: Hex; registry: Hex; source: string; match: boolean };
   /** deterministic quotes for the candidate advances the LLM may pick from */
   candidates: { label: string; advance: bigint; quote: Quote; liquidity: { C: bigint; A: bigint; R: bigint; L: bigint; P: bigint; slack: bigint } }[];
 };
@@ -64,6 +68,11 @@ export async function observe(id: Hex, lender: PoolView): Promise<Observation> {
     rd<bigint>(lender.guard, guardAbi, "exposure", [o.buyerOrg]),
     rd<bigint>(lender.guard, guardAbi, "groupCap", [o.buyerOrg]),
   ]);
+  const [{ payout: ensPayout, source: payoutSource }, org] = await Promise.all([
+    readPayout(),
+    rd<readonly [Hex, Hex, boolean]>(cfg.registry, regAbi, "orgs", [orgId(String(ib.supplierOrg))]),
+  ]);
+  const regPayout = org[1];
   const maxAdvanceByLiquidity = await rd<bigint>(lender.guard, guardAbi, "maxAdvanceByLiquidity", [cash]);
   const headroom = cap > exposure ? cap - exposure : 0n;
 
@@ -102,6 +111,7 @@ export async function observe(id: Hex, lender: PoolView): Promise<Observation> {
     pool: { cash, outstanding, reserveBps, liabilities, commitments, maxAdvanceByLiquidity, ownerThreshold, agentLimit },
     group: { buyerOrg, exposure, cap, headroom },
     buyerHistory: { reflections: refl.length, pdBps, lastReflectionSeq: refl.at(-1)?.seq },
+    payout: { ens: ensPayout, registry: regPayout, source: payoutSource, match: ensPayout.toLowerCase() === regPayout.toLowerCase() },
     candidates,
   };
 }

@@ -42,7 +42,7 @@ const receipt = await buyer.signReceipt({ receiptId: `GRN-${run}`, poNumber: po.
 
 // 2) invoice (seller side)
 const due = new Date(((await chainNow()) + 150) * 1000).toISOString();
-const inv: Invoice = { invoiceNumber: `INV-${run}`, poNumber: po.poNumber, buyerOrg: BUYER, supplierOrg: SUPPLIER, currency: "tUSD", lines: [{ line: 1, qty: 100, unitPrice: "100000000" }], amount: "10000000000", issueDate: new Date().toISOString().slice(0, 10), dueDate: due, receiptIds: [receipt.receiptId], version: 1, maxDiscountBps: 300 };
+const inv: Invoice = { invoiceNumber: `INV-${run}`, poNumber: po.poNumber, buyerOrg: BUYER, supplierOrg: SUPPLIER, currency: "tUSD", category: "packaging", lines: [{ line: 1, qty: 100, unitPrice: "100000000" }], amount: "10000000000", issueDate: new Date().toISOString().slice(0, 10), dueDate: due, receiptIds: [receipt.receiptId], version: 1, maxDiscountBps: 300 };
 const issued = await seller.issue(inv);
 const id = issued.id;
 console.log("INVOICE_ISSUED:", issued.hcs.mirrorUrl, "obligation", id);

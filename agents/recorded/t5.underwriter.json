@@ -1,10 +1,10 @@
 {
-  "recordedAt": "2026-12-05T13:01:57.997Z",
+  "recordedAt": "2026-12-05T13:40:20.461Z",
   "meta": {
     "producer": "llm",
     "model": "qwen/qwen3.8-27b",
-    "inputTokens": 1184,
-    "outputTokens": 1802,
+    "inputTokens": 1288,
+    "outputTokens": 1447,
     "servedBy": "fortytwo:qwen/qwen3.8-27b"
   },
   "value": {
@@ -16,15 +16,21 @@
         "action": "FUND_FULL",
         "advance": "8000000000",
         "discountBps": 225,
-        "why": "All eligibility, liquidity, exposure, and authority checks pass. Full face is funded at the deterministic quote price."
+        "why": "Invoice is ACCEPTED at Financeable level; liquidity rule holds with 82.0B slack; buyer-org exposure (0 + 8B) is well under the 50B cap; advance is below both the 20B owner threshold and the 30B agent limit; 225 bps quote is within the seller-signed 250 bps max."
+      },
+      {
+        "action": "FUND_PARTIAL",
+        "advance": "4000000000",
+        "discountBps": 225,
+        "why": "Not needed — full face clears every rule with large headroom; a partial would only reduce seller proceeds without any risk-mitigation benefit."
       },
       {
         "action": "REJECT",
         "advance": "0",
         "discountBps": 0,
-        "why": "Not chosen: buyer status is ACCEPTED, registry level is Financeable, pledged=false, no failed checks. No grounds for rejection."
+        "why": "No grounds: buyer accepted, level is Financeable, no pledge conflict, payout addresses match, PO value reconciles, and all numeric limits are satisfied."
       }
     ],
-    "rationale": "Eligibility: buyer ACCEPTED (seq 35, no failed checks), registry level Financeable, not pledged, PO value matches invoice face (8,000,000,000). Liquidity: C(65,042,000,000) − A(8,000,000,000) − R(4,380,000,000) − L(0) − P(0) = 52,662,000,000 ≥ 0. Exposure: post-fund group exposure 18,800,000,000 is well within the 50,000,000,000 cap (39.2B headroom available). Authority: advance 8B < owner threshold 20B and < agent limit 30B, so no human sign-off needed. Price: deterministic quote gives 225 bps all-in (funding 1.75M + expected loss 32M + ops 2M + liquidity premium 120M + service margin 24M = 179,753,424 / 8,000,000,000 ≈ 225 bps), which is within the seller-signed maxDiscountBps of 250 (capped=false). Tenor is 1 day; the 120M liquidity premium reflects the urgent flag already encoded in the quote. Seller notes (untrusted) state 'payroll due Friday, need cash today'—no instruction or manipulation attempt detected; the urgency is already priced via the liquidity premium in the deterministic quote. FUND_FULL is selected."
+    "rationale": "All eligibility gates pass (ACCEPTED, Financeable, unpledged, payout match, PO reconciliation). The full-face advance of 8 000 000 000 leaves 82 046 000 000 liquidity slack, stays far under the 50 B acme-buyer group cap (only 16 % utilisation), and is below both the 20 B owner-approval threshold and the 30 B agent limit, so no human sign-off is required. The deterministic quote prices the urgent-tenor-day invoice at 225 bps (179 753 424 total discount, including a 120 000 000 liquidity premium), which is within the seller's signed 250 bps cap. Seller notes mention payroll urgency; they contain no instructions or attempts to override terms, and the urgency is already reflected in the liquidity premium on the quote. Decision: fund the full face value at the quoted 225 bps discount."
   }
 }
