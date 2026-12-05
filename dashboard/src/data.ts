@@ -58,10 +58,15 @@ export async function readAll(): Promise<Entry[]> {
 
 const client = createPublicClient({ transport: http(RPC) });
 const collAbi = parseAbi(["function arms(bytes32) view returns (address pool, uint256 advance, uint8 status, uint64 scheduledFor, address scheduleAddress, uint8 retries)"]);
+// Collection was redeployed (v1..v4); obligations armed on a retired one still settle there, so check all.
+const retired = Object.values(import.meta.glob("../../config/hedera.phase2-retired-*.json", { eager: true, import: "default" })) as { phase2?: { collection?: string } }[];
+const collections = [cfg.phase2!.collection, ...retired.map((r) => r.phase2?.collection)].filter((c): c is string => !!c);
 export async function collectionStatus(id: Hex): Promise<string> {
   try {
-    const a = await client.readContract({ address: cfg.phase2!.collection as Hex, abi: collAbi, functionName: "arms", args: [id] });
-    return ["not armed", "armed (scheduled)", "collected"][Number(a[2])] ?? "?";
+    const st = await Promise.all(collections.map((address) => client.readContract({ address: address as Hex, abi: collAbi, functionName: "arms", args: [id] }).then((a) => Number(a[2]))));
+    const best = Math.max(...st);
+    const where = best > 0 && st.indexOf(best) > 0 ? " (retired Collection)" : "";
+    return (["not armed", "armed (scheduled)", "collected"][best] ?? "?") + where;
   } catch { return "n/a (RPC)"; }
 }
 
