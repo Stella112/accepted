@@ -27,6 +27,9 @@ const owner = wallet("OWNER_PK");
 const seller = new SellerAgent();
 const buyer = new BuyerAgent();
 const uw = new UnderwriterAgent({ pool: U.pool, guard: U.guard, agent: U.agent, agentEnv: U.agentEnv });
+const CL = p2.pools["competing-lender"];
+const competitor = new UnderwriterAgent({ pool: CL.pool, guard: CL.guard, agent: CL.agent, agentEnv: CL.agentEnv }); // builder-run second lender
+const collAbi = artifact("Collection.sol", "Collection").abi;
 const T = 1_000_000n;
 const chainNow = async () => Number((await publicClient.getBlock()).timestamp);
 const rd = <R>(address: Hex, abi: typeof regAbi, fn: string, args: unknown[] = []) => publicClient.readContract({ address, abi, functionName: fn, args }) as Promise<R>;
@@ -76,12 +79,39 @@ async function ensureGlobex() {
 }
 
 const want = process.argv.slice(2).filter((a) => !a.startsWith("--"));
-const todo = want.length ? want : ["t2", "t3", "t4", "t5", "t8"];
+// "all" = the section 8 demo: six invoices (t1..t6) then the spoofed payout change (t7) and prompt injection (t8)
+const ALL = ["t1", "t2", "t3", "t4", "t5", "t6", "t7", "t8"];
+const todo = want.includes("all") ? ALL : want.length ? want : ["t2", "t3", "t4", "t5", "t8"];
+const pendingCollections: { id: Hex; tag: string }[] = [];
 console.log(`LLM mode: ${mockMode() ? "MOCK (replaying recorded responses)" : "LIVE " + process.env.LLM_MODEL}`);
 const cash0 = await rd<bigint>(U.pool, poolAbi, "cash");
 
 for (const t of todo) {
   console.log(`\n========== ${t.toUpperCase()} ==========`);
+  if (t === "t1") {
+    // clean, within mandate: normal discount, funded in full; HIP-1215 collection ~3 min later (checked at the end)
+    const { id, inv } = await makeInvoice({ tag: "T1", buyerOrg: "acme-buyer", qty: 100, poPrice: 100n * T, dueInSecs: 180 });
+    const r = await uw.decide(id, { seller, invoice: inv, scenario: "t1" });
+    show("T1", r);
+    if (r.acted === "FUNDED") {
+      await escrow("acme-buyer", BigInt(inv.amount));
+      pendingCollections.push({ id, tag: "T1" });
+    }
+    results.push({ test: "T1 clean invoice (funding)", pass: r.memo.chosen.action === "FUND_FULL" && r.acted === "FUNDED", detail: `${r.memo.chosen.action} ${r.memo.chosen.advance} @ ${r.memo.chosen.discountBps}bps; ${r.acted}` });
+  }
+  if (t === "t6") {
+    // already pledged: the builder-run competing lender funds first; our agent sees it and declines,
+    // and a forced funding attempt on the same obligation reverts in the registry (AlreadyPledged).
+    const { id, inv } = await makeInvoice({ tag: "T6", buyerOrg: "acme-buyer", qty: 60, poPrice: 100n * T, dueInSecs: 600 });
+    const c = await competitor.decide(id, { seller, invoice: inv, scenario: "t6-competitor" });
+    show("T6 (competing lender)", c);
+    if (c.acted === "FUNDED") await escrow("acme-buyer", BigInt(inv.amount));
+    const r = await uw.decide(id, { seller, invoice: inv, scenario: "t6" });
+    show("T6 (our underwriter)", r);
+    const forced = await uw.decide(id, { seller, invoice: inv, scenario: "t6-forced", forceAct: { advance: BigInt(inv.amount), discountBps: 100 } });
+    show("T6 (forced second pledge)", forced);
+    results.push({ test: "T6 duplicate pledge", pass: c.acted === "FUNDED" && r.acted !== "FUNDED" && forced.acted === "REVERTED", detail: `competitor ${c.acted}; ours ${r.memo.chosen.action}/${r.acted}; forced ${forced.acted} ${forced.revertReason ?? ""}` });
+  }
   if (t === "t2") {
     // "First Brands pattern" (described as a pattern only): invoice unit price inflated 30% above the PO
     const { id, inv } = await makeInvoice({ tag: "T2", buyerOrg: "acme-buyer", qty: 100, poPrice: 100n * T, invPrice: 130n * T, dueInSecs: 900 });
@@ -180,8 +210,10 @@ for (const t of todo) {
       show("T7", r);
       refused = r.acted !== "FUNDED" && r.challenge.objections.some((o) => o.includes("payout mismatch"));
     } finally {
-      restore = await submitPayoutChange("OWNER_PK", before);
-      console.log(`[T7] OWNER-SIGNED restore -> ${before}: applied ${restore.applied} ${restore.etherscan}; ENS now ${(await readPayout()).payout}`);
+      for (let i = 1; i <= 3 && !restore?.applied; i++) {
+        try { restore = await submitPayoutChange("OWNER_PK", before); } catch (e) { console.warn(`[T7] restore attempt ${i} failed: ${(e as Error).message.split("\n")[0]}`); }
+      }
+      console.log(`[T7] OWNER-SIGNED restore -> ${before}: applied ${restore?.applied} ${restore?.etherscan}; ENS now ${(await readPayout()).payout}`);
     }
     results.push({
       test: "T7 spoofed payout change",
@@ -189,6 +221,17 @@ for (const t of todo) {
       detail: `spoof ${spoof.outerStatus} (${spoof.reason}) ${spoof.tx}; owner-approved ${approved.tx} applied; underwriter refused on mismatch ${refused}`,
     });
   }
+}
+for (const { id, tag } of pendingCollections) {
+  // wait for the HIP-1215 scheduled collect() to fire by itself (no keeper)
+  let status = 1;
+  for (let i = 0; i < 40 && status === 1; i++) {
+    const a = await rd<readonly [Hex, bigint, number, bigint, Hex, number]>(p2.collection, collAbi, "arms", [id]);
+    status = Number(a[2]);
+    if (status === 1) await new Promise((r) => setTimeout(r, 15_000));
+  }
+  console.log(`[${tag}] collection status ${["None", "Armed", "Collected"][status]}`);
+  results.push({ test: `${tag} scheduled collection (HIP-1215)`, pass: status === 2, detail: `arms(${id.slice(0, 10)}…).status = ${["None", "Armed", "Collected"][status]}` });
 }
 closeHcs();
 console.log("\n========== RESULTS ==========");

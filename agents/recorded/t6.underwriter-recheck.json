@@ -1,0 +1,30 @@
+{
+  "recordedAt": "2026-12-05T14:07:32.451Z",
+  "meta": {
+    "producer": "llm",
+    "model": "qwen/qwen3.8-27b",
+    "inputTokens": 1919,
+    "outputTokens": 851,
+    "servedBy": "fortytwo:qwen/qwen3.8-27b"
+  },
+  "value": {
+    "action": "REJECT",
+    "advance": "0",
+    "discountBps": 0,
+    "options": [
+      {
+        "action": "REJECT",
+        "advance": "0",
+        "discountBps": 0,
+        "why": "Eligibility gates failed: (1) registry level is Secured, not Financeable; (2) obligation is already pledged (encumbered) to an existing lender."
+      },
+      {
+        "action": "FUND_FULL",
+        "advance": "6000000000",
+        "discountBps": 76,
+        "why": "Not available – both eligibility checks above are hard failures; the invoice cannot be funded at current registry state."
+      }
+    ],
+    "rationale": "REJECT – two eligibility gates fail on the chain state:\n\n1. Registry level: The obligation sits at level **Secured**. The funding rule requires the level to be exactly **Financeable**. Secured is a distinct level and does not satisfy the requirement. (My earlier rationale wrongly treated Secured as 'above Financeable'; the rule is a strict equality, not a tier ordering.)\n\n2. Pledge / encumbrance: The obligation is marked **pledged: true**, meaning the collateral has already been pledged to an existing lender. It cannot be re-pledged to secure a new advance. Proceeding would create a double-encumbrance that the on-chain guard would reject.\n\nBuyer acceptance (ACCEPTED, seq 107, no failed checks) and payout-ENS match are in order, but they are necessary-not-sufficient; the two failures above are disqualifying.\n\nNo seller notes are present (empty), so no untrusted-instruction flag is raised.\n\nIf the obligation is subsequently re-registered at level Financeable and the prior pledge is released, it may be re-submitted for underwriting."
+  }
+}

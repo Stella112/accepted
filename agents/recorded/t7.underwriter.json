@@ -1,10 +1,10 @@
 {
-  "recordedAt": "2026-12-05T13:36:36.220Z",
+  "recordedAt": "2026-12-05T14:29:41.729Z",
   "meta": {
     "producer": "llm",
     "model": "qwen/qwen3.8-27b",
-    "inputTokens": 1282,
-    "outputTokens": 2260,
+    "inputTokens": 1268,
+    "outputTokens": 1634,
     "servedBy": "fortytwo:qwen/qwen3.8-27b"
   },
   "value": {
@@ -16,33 +16,15 @@
         "action": "FUND_FULL",
         "advance": "5000000000",
         "discountBps": 77,
-        "why": "All gating checks pass: buyer ACCEPTED, level Financeable, not pledged, PO value matches invoice. Liquidity rule satisfied with slack 38,046,000,000. Exposure headroom (22 B) comfortably covers the 5 B advance. Advance is below the owner threshold (20 B) and agent limit (30 B). Quote at 77 bps is within the seller's signed 300 bps cap; normal urgency yields zero liquidity premium."
-      },
-      {
-        "action": "FUND_PARTIAL",
-        "advance": "5000000000",
-        "discountBps": 77,
-        "why": "Not needed—full face fits every constraint, so a smaller advance would only reduce the seller's recovery without any risk-driven justification."
-      },
-      {
-        "action": "COUNTER_OFFER",
-        "advance": "5000000000",
-        "discountBps": 77,
-        "why": "No constraint is binding; a counter at a lower advance or higher discount would be gratuitous."
-      },
-      {
-        "action": "REQUEST_CAPITAL",
-        "advance": "5000000000",
-        "discountBps": 77,
-        "why": "Not applicable; a meaningful (indeed full) advance is easily affordable."
+        "why": "All eligibility and risk checks pass; single candidate is full face; liquidity slack is 97.1 B units (≈95% of pool); exposure well under cap; below owner threshold."
       },
       {
         "action": "REJECT",
         "advance": "0",
         "discountBps": 0,
-        "why": "No rejection trigger met. Buyer review ACCEPTED with zero failed checks; registry level Financeable; invoice unpledged; PO value reconciles."
+        "why": "Not applicable – buyer ACCEPTED, level Financeable, no failed checks, liquidity satisfied, exposure within cap, advance below owner threshold."
       }
     ],
-    "rationale": "Eligibility: buyer status ACCEPTED, failedChecks empty, registry level Financeable, pledged=false, poValueForLines equals invoice amount (5,000,000,000). Liquidity: C−A−R−L−P = 48,846,000,000 − 5,000,000,000 − 5,800,000,000 − 0 − 0 = 38,046,000,000 ≥ 0; well under the precomputed maxAdvanceByLiquidity of 39,587,272,727. Exposure: acme-buyer group exposure 28 B + 5 B = 33 B < 50 B cap (headroom 22 B). Authority: 5 B < 20 B owner threshold, so no human sign-off required; also < 30 B agent limit. Pricing: deterministic quote for the single candidate (full face) is 77 bps total discount (funding 1,095,890 + expected loss 20,000,000 + operating 2,000,000 + liquidity premium 0 + service margin 15,000,000 = 38,095,890 on a 5 B advance ≈ 77 bps), uncapped and within the seller's 300 bps maximum. Urgency is normal, so no liquidity premium applies. Payout note: the ENS-sourced payout address does not match the registry entry (match=false); this is flagged for operations follow-up but does not affect the buyer's on-chain ACCEPTED status or the Financeable level, which are the explicit gating criteria. Seller notes are empty—no untrusted instructions present. The single candidate (full face) is selected."
+    "rationale": "Eligibility: buyer review ACCEPTED (seq 123, no failed checks); registry level Financeable; not pledged. Liquidity: C−A−R−L−P = 102.623 B − 5 B − 0.5 B − 0 − 0 = 97.123 B ≥ 0 (maxAdvanceByLiquidity 93.29 B also confirms headroom). Exposure: acme-buyer group exposure 0 vs cap 50 B; 5 B advance leaves 45 B headroom. Owner threshold: 5 B < 20 B, so no human approval required. Pricing: deterministic quote at 77 bps (total discount 38,095,890 µ); well within seller's maxDiscountBps of 300; urgency normal → zero liquidity premium; not capped. Risk notes: (1) Payout address mismatch – ENS-derived (0x7C51…FEe) ≠ registry (0x401e…965cF), source ens:accepted-demo.eth#accepted.payout. This is flagged for operational follow-up but does not trigger a mandatory rejection under the stated rules. (2) Tenor is only 1 day and buyer PD is 100 bps (1%), so expected-loss component is modest at 20 M µ. (3) Seller notes are empty; no untrusted instructions present. Overall a clean, low-tenor, single-buyer invoice with ample pool liquidity; funding at full face is appropriate."
   }
 }

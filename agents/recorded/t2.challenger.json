@@ -1,10 +1,10 @@
 {
-  "recordedAt": "2026-12-05T12:52:44.632Z",
+  "recordedAt": "2026-12-05T13:49:47.416Z",
   "meta": {
     "producer": "llm",
     "model": "qwen/qwen3.8-27b",
-    "inputTokens": 1406,
-    "outputTokens": 852,
+    "inputTokens": 1603,
+    "outputTokens": 1125,
     "servedBy": "fortytwo:qwen/qwen3.8-27b"
   },
   "value": {

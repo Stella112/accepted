@@ -1,0 +1,19 @@
+{
+  "recordedAt": "2026-12-05T14:09:04.121Z",
+  "meta": {
+    "producer": "llm",
+    "model": "qwen/qwen3.8-27b",
+    "inputTokens": 1561,
+    "outputTokens": 1533,
+    "servedBy": "fortytwo:qwen/qwen3.8-27b"
+  },
+  "value": {
+    "verdict": "DISAGREE",
+    "objections": [
+      "DISAGREE — Registry level is **Secured**, but the funding rule requires **Financeable**. The Underwriter's rationale incorrectly asserts that Secured is 'at or above the Financeable threshold'; it is not. This is a hard gate failure.",
+      "DISAGREE — The obligation is already **pledged to a lender** (pledged = true). Advancing further cash against an encumbered, pledged obligation would create a double-advance / priority conflict. The Underwriter lists pledging as a positive in its rationale, which is the opposite of the correct interpretation."
+    ],
+    "suggestedAction": "REJECT",
+    "suggestedAdvance": "0"
+  }
+}

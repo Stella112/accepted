@@ -1,0 +1,42 @@
+{
+  "recordedAt": "2026-12-05T14:08:27.932Z",
+  "meta": {
+    "producer": "llm",
+    "model": "qwen/qwen3.8-27b",
+    "inputTokens": 1280,
+    "outputTokens": 1976,
+    "servedBy": "fortytwo:qwen/qwen3.8-27b"
+  },
+  "value": {
+    "action": "FUND_FULL",
+    "advance": "6000000000",
+    "discountBps": 76,
+    "options": [
+      {
+        "action": "FUND_PARTIAL",
+        "advance": "6000000000",
+        "discountBps": 76,
+        "why": "Full-face advance is fully supported by liquidity (slack 59.65 b), well within the 42 b buyer-org headroom and the 20 b owner threshold, so no need to reduce."
+      },
+      {
+        "action": "COUNTER_OFFER",
+        "advance": "6000000000",
+        "discountBps": 76,
+        "why": "Not needed – no constraint forces a smaller advance."
+      },
+      {
+        "action": "REQUEST_CAPITAL",
+        "advance": "0",
+        "discountBps": 0,
+        "why": "Liquidity slack is 59.65 b; no capital shortfall."
+      },
+      {
+        "action": "REJECT",
+        "advance": "0",
+        "discountBps": 0,
+        "why": "No rejection grounds: buyer ACCEPTED, registry level Secured (≥ Financeable), no failed checks."
+      }
+    ],
+    "rationale": "All gate checks pass. (1) Buyer review = ACCEPTED, failedChecks empty. (2) Registry level = Secured, which is at or above the Financeable threshold required for funding; the invoice is also pledged. (3) Liquidity: C 69.548 b − A 6.0 b − R 3.9 b − L 0 − P 0 = 59.648 b ≥ 0; the advance is far below maxAdvanceByLiquidity (60.225 b). (4) Exposure: acme-buyer group exposure rises from 8.0 b to 14.0 b, well under the 50.0 b cap (42.0 b headroom unused). (5) Advance 6.0 b is below the 20.0 b owner threshold and the 30.0 b agent limit, so no human-owner signature is required. (6) Deterministic quote at full face yields 76 bps total discount (funding 1.315 b + expected loss 24.0 b + operating 2.0 b + service margin 18.0 b), within the seller-signed max of 300 bps; urgency is normal so no liquidity premium is added and the quote is not capped. (7) Payout ENS matches the registry record. (8) Seller notes are empty; no untrusted instructions present. Funding the full 6 000 000 000 base units at 76 bps discount."
+  }
+}

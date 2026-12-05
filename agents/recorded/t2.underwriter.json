@@ -1,10 +1,10 @@
 {
-  "recordedAt": "2026-12-05T12:52:16.586Z",
+  "recordedAt": "2026-12-05T13:49:23.826Z",
   "meta": {
     "producer": "llm",
     "model": "qwen/qwen3.8-27b",
-    "inputTokens": 1253,
-    "outputTokens": 820,
+    "inputTokens": 1392,
+    "outputTokens": 883,
     "servedBy": "fortytwo:qwen/qwen3.8-27b"
   },
   "value": {
@@ -16,21 +16,15 @@
         "action": "REJECT",
         "advance": "0",
         "discountBps": 0,
-        "why": "Invoice fails both mandatory fundability gates."
+        "why": "Invoice is not fundable: buyer review is REJECTED and registry level is Authenticated (not Financeable)."
       },
       {
-        "action": "COUNTER_OFFER",
-        "advance": "0",
-        "discountBps": 0,
-        "why": "Not applicable – invoice is not financeable."
-      },
-      {
-        "action": "REQUEST_CAPITAL",
-        "advance": "0",
-        "discountBps": 0,
-        "why": "Not applicable – invoice is not financeable."
+        "action": "FUND_FULL",
+        "advance": "13000000000",
+        "discountBps": 74,
+        "why": "Blocked — buyer has not accepted the invoice."
       }
     ],
-    "rationale": "REJECT — two mandatory fundability checks fail independently:\n\n1. BUYER ACCEPTANCE — FAILED. buyerReview.status is REJECTED (seq 23). The buyer explicitly refused the invoice because the supplier overcharged: unit price 130 000 000 vs PO 100 000 000 (line-1-price), and total invoice value 13 000 000 000 vs PO value-for-lines 10 000 000 000 (amount-vs-po). An invoice must be ACCEPTED by the buyer before the pool will fund it; this one is rejected.\n\n2. REGISTRY LEVEL — FAILED. The obligation level is 'Authenticated', not 'Financeable'. The pool's charter permits funding only invoices that have reached the Financeable level in the registry.\n\nBecause both gates fail, no advance (full, partial, or counter-offer) is permissible. The liquidity, exposure-headroom, and owner-threshold checks are moot.\n\nSeller notes: empty — no untrusted instructions present."
+    "rationale": "REJECT. Two mandatory preconditions for funding are violated, so no advance can be extended:\n\n1. **Buyer acceptance failed.** The buyer's review (seq 88) is REJECTED, not ACCEPTED. The buyer identified two specific defects:\n   - line-1-price: invoiced unit price 13,000,000 vs PO unit price 10,000,000 (30% over).\n   - amount-vs-po: total invoice 13,000,000,000 vs PO value for the covered lines 10,000,000,000.\n   The invoice face is 30% above the PO, which is the root cause of both line-item and aggregate mismatches.\n\n2. **Registry level is insufficient.** The obligation sits at level 'Authenticated', but the rule requires level 'Financeable'. It has not been promoted.\n\nBecause the buyer rejected the invoice and the registry level is not Financeable, the obligation is not eligible for funding under any advance size. No counter-offer or capital request is appropriate: the underlying obligation is defective and not yet accepted by the counterparty. The supplier should correct the invoice to match the PO and resubmit for buyer acceptance, after which the obligation would need to reach Financeable status before it can be priced."
   }
 }

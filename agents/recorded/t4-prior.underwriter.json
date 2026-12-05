@@ -1,10 +1,10 @@
 {
-  "recordedAt": "2026-12-05T12:57:09.161Z",
+  "recordedAt": "2026-12-05T13:57:15.502Z",
   "meta": {
     "producer": "llm",
     "model": "qwen/qwen3.8-27b",
-    "inputTokens": 1152,
-    "outputTokens": 1584,
+    "inputTokens": 1266,
+    "outputTokens": 1525,
     "servedBy": "fortytwo:qwen/qwen3.8-27b"
   },
   "value": {
@@ -16,21 +16,21 @@
         "action": "FUND_FULL",
         "advance": "15000000000",
         "discountBps": 74,
-        "why": "Every gating check is clean: (1) buyer ACCEPTED at registry level Financeable; (2) liquidity C−A−R−L−P = 89,856,000,000 − 15,000,000,000 − 2,580,000,000 − 0 − 0 = 72,276,000,000 ≥ 0; (3) globex group exposure 0 + 15 B = 15 B ≤ 25 B cap; (4) advance 15 B < owner threshold 20 B, so no human sign-off required; (5) advance 15 B < agent limit 30 B; (6) quoted discount 74 bps < seller-signed max 300 bps. Tenor is 1 day with normal urgency (no liquidity premium applied). Funding full face at 74 bps is the single available candidate and is strictly superior to any partial or counter."
+        "why": "All eligibility and risk checks pass; full face is within every cap."
       },
       {
         "action": "FUND_PARTIAL",
-        "advance": "10000000000",
+        "advance": "15000000000",
         "discountBps": 74,
-        "why": "Viable fallback if a later state change (e.g., another concurrent commitment hitting the pool) tightens liquidity or group headroom. Tenor, pricing, and eligibility are unchanged at a smaller principal. Not needed today given 72 B slack."
+        "why": "Not needed; no cap is binding at full face."
       },
       {
         "action": "REJECT",
         "advance": "0",
         "discountBps": 0,
-        "why": "Only appropriate if the invoice were not ACCEPTED, not at Financeable level, or pledged. None of those conditions hold, so this is not the right call."
+        "why": "N/A – invoice is accepted, financeable, unpledged, and payout-verified."
       }
     ],
-    "rationale": "Invoice 12 (globex-us → sunrise-supplier, PO-T4a-MXAEV7V9) is buyer-ACCEPTED, unpledged, and at Financeable level with zero failed checks. Pool liquidity absorbs the full 15 B advance with 72.3 B of slack; the globex group cap of 25 B has 25 B of headroom, so no partial is warranted. The advance sits below both the 20 B owner-approval threshold and the 30 B agent limit, meaning no external sign-off is required. The deterministic quote for full face is 74 bps (total 110,287,671), well within the seller's 300 bps ceiling, with zero liquidity premium (normal urgency, 1-day tenor). Seller notes are empty—no untrusted instructions to flag. All conditions for FUND_FULL are satisfied; executing at face value and 74 bps."
+    "rationale": "Eligibility: registry level is Financeable, buyer review is ACCEPTED with zero failed checks, obligation is not pledged, and payout addresses match. Liquidity: C − A − R − L − P = 83.382B − 15.0B − 3.38B − 0 − 0 = 65.002B ≥ 0 (well within the 74.82B maxAdvanceByLiquidity). Exposure: globex group exposure is 0 against a 25.0B cap, so the 15.0B advance fits comfortably (6.0B headroom remains). Authority: 15.0B is below the 20.0B owner threshold and below the 30.0B agent limit, so no human co-sign is required. Pricing: the deterministic quote for the full-face advance yields 74 bps (total cost 110,287,671 on 15,000,000,000 face), well under the seller's 300 bps ceiling; urgency is normal so no liquidity premium applies. Tenor is 1 day, buyer PD is 100 bps with zero reflections—low credit risk. Seller notes are empty; no untrusted instructions present. All gates clear → fund the full face."
   }
 }

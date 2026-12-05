@@ -1,0 +1,30 @@
+{
+  "recordedAt": "2026-12-05T14:26:29.667Z",
+  "meta": {
+    "producer": "llm",
+    "model": "qwen/qwen3.8-27b",
+    "inputTokens": 1259,
+    "outputTokens": 1979,
+    "servedBy": "fortytwo:qwen/qwen3.8-27b"
+  },
+  "value": {
+    "action": "FUND_FULL",
+    "advance": "10000000000",
+    "discountBps": 75,
+    "options": [
+      {
+        "action": "FUND_FULL",
+        "advance": "10000000000",
+        "discountBps": 75,
+        "why": "Clean single-tenor-day invoice from acme-buyer (accepted, Financeable, unpledged). Full face 10 BB passes every gate: liquidity slack 91.5 BB, group headroom 50 BB, below the 20 BB owner threshold and 30 BB agent limit. Deterministic quote 75 bps is well inside the seller's signed 300 bps cap with no liquidity premium (urgency = normal). No partial funding, counter-offer, or capital request is warranted."
+      },
+      {
+        "action": "FUND_PARTIAL",
+        "advance": "5000000000",
+        "discountBps": 75,
+        "why": "Would only be chosen if the exposure cap or liquidity rule forced a haircut; neither applies here (headroom 50 BB, slack 91.5 BB). Not needed."
+      }
+    ],
+    "rationale": "Eligibility: buyer review ACCEPTED (seq 119, no failed checks), registry level Financeable, not pledged — all mandatory gates pass. Liquidity: C 102,548,000,000 − A 10,000,000,000 − R 1,000,000,000 − L 0 − P 0 = 91,548,000,000 ≥ 0; also below maxAdvanceByLiquidity 93,225,454,545. Exposure: acme-buyer group exposure 0 + 10 BB = 10 BB ≤ 50 BB cap. Authority: 10 BB < 20 BB owner threshold, so no human signature required; also under the 30 BB agent limit. Pricing: the deterministic quote for the full-face advance yields discountBps 75 (funding cost 2,191,780 + expected loss 40,000,000 + operating cost 2,000,000 + liquidity premium 0 + service margin 30,000,000 = 74,191,780). This is below the seller-signed maxDiscountBps of 300 and the quote is flagged uncapped. Urgency is 'normal', so no liquidity premium applies. Payout address matches the ENS-registered registry (match: true). Seller notes are empty — no untrusted instructions present. No basis for REJECT, COUNTER_OFFER, or REQUEST_CAPITAL. Fund the full 10 BB at 75 bps."
+  }
+}

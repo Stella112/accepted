@@ -1,0 +1,19 @@
+{
+  "recordedAt": "2026-12-05T14:07:02.994Z",
+  "meta": {
+    "producer": "llm",
+    "model": "qwen/qwen3.8-27b",
+    "inputTokens": 1511,
+    "outputTokens": 1676,
+    "servedBy": "fortytwo:qwen/qwen3.8-27b"
+  },
+  "value": {
+    "verdict": "DISAGREE",
+    "objections": [
+      "Registry level is **Secured**, but the funding rule requires the registry level to be **Financeable**. The Underwriter's rationale mischaracterises Secured as 'above Financeable', which is irrelevant to the eligibility rule: the level must *be* Financeable. Secured ≠ Financeable, so the obligation is not fundable at this level.",
+      "The obligation is already **pledged** (`pledged: true`). It is therefore encumbered as collateral for an existing lender and cannot be re-pledged to back a new advance. The Underwriter's rationale makes no mention of this flag and proceeds as though the collateral is available."
+    ],
+    "suggestedAction": "REJECT",
+    "suggestedAdvance": "0"
+  }
+}

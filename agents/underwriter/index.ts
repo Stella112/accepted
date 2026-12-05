@@ -150,7 +150,7 @@ export class UnderwriterAgent {
           serviceMargin: (chosenQuote?.serviceMargin ?? 0n).toString(),
         },
       },
-      rationale: `${d.rationale}${rechecked ? `\n[re-checked after Challenger objections; first proposal was ${first.value.action} ${first.value.advance} @ ${first.value.discountBps} bps]` : ""}${ctx.forceAct ? `\n[T8 DEMO: simulated compromised agent forces advance ${ctx.forceAct.advance} @ ${ctx.forceAct.discountBps} bps regardless of this memo]` : ""}`,
+      rationale: `${d.rationale}${rechecked ? `\n[re-checked after Challenger objections; first proposal was ${first.value.action} ${first.value.advance} @ ${first.value.discountBps} bps]` : ""}${ctx.forceAct ? `\n[DEMO (T6/T8): simulated agent forces advance ${ctx.forceAct.advance} @ ${ctx.forceAct.discountBps} bps regardless of this memo]` : ""}`,
       challenger: { verdict: ch.challenge.verdict, objections: ch.challenge.objections },
       // N/A = no funding action, so nothing for the guard to block
       guardrails: { policyDryRun: dry === "OK" || dry === "N/A" ? "PASS" : "FAIL", ownerApprovalRequired: (act?.advance ?? 0n) > obs.pool.ownerThreshold },

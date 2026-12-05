@@ -1,10 +1,10 @@
 {
-  "recordedAt": "2026-12-05T13:38:00.896Z",
+  "recordedAt": "2026-12-05T14:31:05.342Z",
   "meta": {
     "producer": "llm",
     "model": "qwen/qwen3.8-27b",
-    "inputTokens": 2581,
-    "outputTokens": 2114,
+    "inputTokens": 2255,
+    "outputTokens": 2108,
     "servedBy": "fortytwo:qwen/qwen3.8-27b"
   },
   "value": {
@@ -13,36 +13,18 @@
     "discountBps": 0,
     "options": [
       {
-        "action": "FUND_FULL",
-        "advance": "5000000000",
-        "discountBps": 77,
-        "why": "Unavailable. The payout-address integrity check fails (match: false). Releasing 5 B against an unverified destination is not an option regardless of liquidity or exposure headroom."
-      },
-      {
-        "action": "FUND_PARTIAL",
-        "advance": "2500000000",
-        "discountBps": 0,
-        "why": "Reducing the advance does not cure a destination-address mismatch; the same fraud vector exists at any non-zero size."
-      },
-      {
-        "action": "COUNTER_OFFER",
-        "advance": "5000000000",
-        "discountBps": 77,
-        "why": "A counter-offer is a negotiation on price/size, not a remedy for an unresolved payout-integrity defect."
-      },
-      {
-        "action": "REQUEST_CAPITAL",
-        "advance": "5000000000",
-        "discountBps": 77,
-        "why": "The blocker is not liquidity; it is address verification. Raising capital would not resolve a spoofed or stale payout destination."
-      },
-      {
         "action": "REJECT",
         "advance": "0",
         "discountBps": 0,
-        "why": "Payout-address integrity check failed: registry-pinned address (0x401e…) ≠ owner-approved ENS record (0x7C51…); match = false. Funding is withheld until the discrepancy is reconciled on-chain."
+        "why": "Payout verification check failed: payout.match = false. Registry payee (0x401ec8E2…F965cF) ≠ ENS-derived payee (0x7C51250F…891FEe). Unresolvable payee-identity discrepancy prevents safe disbursement; no advance amount or discount can mitigate a routing-to-wrong-party risk."
+      },
+      {
+        "action": "FUND_FULL",
+        "advance": "5000000000",
+        "discountBps": 77,
+        "why": "Would be appropriate if payout.match were true. All other checks (buyer ACCEPTED, level Financeable, liquidity slack 97.1 B, exposure headroom 45 B, below owner threshold) pass, but the payout integrity failure is a hard gate."
       }
     ],
-    "rationale": "Failed check: supplier payout address mismatch. The precomputed, trusted field payout.match is false. The registry pins 0x401ec8E2FcdDE1E0d06688a6232c7bf02Bf965cF, while the owner-approved ENS record (ens:accepted-demo.eth#accepted.payout) designates 0x7C51250F246705dF49d8dABd6ad142cD2F891FEe. These are different addresses, meaning either the registry entry is stale/spoofed or the ENS record was altered post-acceptance. Disbursing against either address without resolution risks paying a party other than the legitimate supplier, constituting a material fraud vector.\n\nAll other gating checks pass (buyer ACCEPTED, failedChecks empty, level Financeable, pledged false, PO value reconciles, liquidity slack 38.0 B, exposure headroom 22 B, advance below owner threshold and agent limit, discount 77 bps within 300 bps seller cap, normal urgency). None of those, however, can offset an unresolved destination-address discrepancy: the advance must be paid to a verified, unambiguous account, and the two authoritative sources disagree.\n\nRemedy path: the supplier (or the operator of the ENS record) must reconcile the payout address so that registry and ENS agree, producing match = true. Once the on-chain state reflects a single, verified destination, the invoice can be re-evaluated on the same terms (5 B advance, 77 bps discount, FUND_FULL).\n\nSeller notes: empty; no untrusted instructions present.\n\nAction: REJECT. No cash is released. The invoice remains Financeable and buyer-accepted; only the payout-integrity sub-check is outstanding."
+    "rationale": "Eligibility and risk re-check after challenger objection:\n\nFAILED CHECK – Payout address verification (payout.match = false):\n  • On-chain registry payee:  0x401ec8E2FcdDE1E0d06688a6232c7bf02Bf965cF\n  • ENS record (ens:accepted-demo.eth#accepted.payout): 0x7C51250F246705dF49d8dABd6ad142cD2F891FEe\n  • The two authoritative sources for the supplier's payee address disagree. The precomputed match flag is explicitly false.\n\nWhy this is dispositive and not merely an 'operational follow-up':\n1. The mismatch is between two trusted/chain-level data points, not seller-submitted text. It is a deterministic, precomputed integrity check that has failed.\n2. Funding 5,000,000,000 µ against an unverified payee creates a direct loss pathway: if the registry address was altered or was never the supplier's true address, the full advance is unrecoverable.\n3. No pricing lever (discount, partial advance, counter-offer) changes the destination of funds. The problem is *where* the money goes, not *how much* or *at what cost*. Therefore COUNTER_OFFER and FUND_PARTIAL are inapplicable; only REJECT (or a re-submission after the mismatch is corrected) is safe.\n4. The challenger's objection is accepted: I incorrectly downgraded a failed hard-gate check to a soft flag in my first proposal.\n\nAll other checks (for completeness):\n  • Buyer review: ACCEPTED, seq 123, no failedChecks.\n  • Registry level: Financeable.\n  • Pledged: false.\n  • Liquidity: C−A−R−L−P = 102,623,000,000 − 5,000,000,000 − 500,000,000 − 0 − 0 = 97,123,000,000 ≥ 0. ✓\n  • Exposure: acme-buyer group exposure 0 / cap 50,000,000,000. ✓\n  • Owner threshold: 5,000,000,000 < 20,000,000,000. ✓\n  • Quote: 77 bps ≤ seller max 300 bps; liquidity premium 0 (urgency normal); not capped. ✓\n  • Seller notes: empty; no untrusted instructions present. ✓\n\nResolution path (for the pool operator, not an action I can take):\n  • The supplier (sunrise-supplier) or the registry operator must correct the mismatch so that the on-chain registry payee and the ENS record align, causing payout.match to return true. Once re-submitted with a matching payee, this invoice would be fundable at full face (77 bps) given all other checks pass.\n\nAction: REJECT. Exactly one check failed: payout address match (payout.match = false)."
   }
 }

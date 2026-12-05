@@ -1,0 +1,48 @@
+{
+  "recordedAt": "2026-12-05T14:04:53.170Z",
+  "meta": {
+    "producer": "llm",
+    "model": "qwen/qwen3.8-27b",
+    "inputTokens": 1262,
+    "outputTokens": 1516,
+    "servedBy": "fortytwo:qwen/qwen3.8-27b"
+  },
+  "value": {
+    "action": "FUND_FULL",
+    "advance": "6000000000",
+    "discountBps": 76,
+    "options": [
+      {
+        "action": "FUND_FULL",
+        "advance": "6000000000",
+        "discountBps": 76,
+        "why": "Invoice is ACCEPTED and Financeable; full-face advance (6,000,000,000) leaves liquidity slack of 93,400,000,000 (well above the 0 floor); buyer-org exposure 6 B / 50 B cap is comfortably within headroom; advance is below the 20 B owner threshold so no human co-sign is required; deterministic quote of 76 bps is uncapped and within the seller-signed 300 bps max; no seller-note manipulation to flag (notes empty). All eligibility, liquidity, exposure, and authority checks pass — fund at full face."
+      },
+      {
+        "action": "FUND_PARTIAL",
+        "advance": "6000000000",
+        "discountBps": 76,
+        "why": "Not needed. Full face already satisfies every constraint, so a smaller advance would only reduce the seller's recovery without any risk mitigation benefit."
+      },
+      {
+        "action": "COUNTER_OFFER",
+        "advance": "6000000000",
+        "discountBps": 76,
+        "why": "Not triggered. Liquidity slack is 93.4 B; no need to shrink the advance to protect the pool."
+      },
+      {
+        "action": "REQUEST_CAPITAL",
+        "advance": "0",
+        "discountBps": 0,
+        "why": "Not triggered. Pool cash of 100 B far exceeds the 6 B advance plus 10 % reserve."
+      },
+      {
+        "action": "REJECT",
+        "advance": "0",
+        "discountBps": 0,
+        "why": "No failed checks. Buyer status ACCEPTED, level Financeable, no failedChecks entries, payout registry match true, no pledge. Nothing to reject."
+      }
+    ],
+    "rationale": "Every gate is green: (1) Buyer ACCEPTED at seq 107 with zero failed checks; (2) registry level is Financeable and the obligation is unpledged; (3) liquidity C−A−R−L−P = 100 B − 6 B − 0.6 B − 0 − 0 = 93.4 B ≥ 0 and the advance is far below the pre-computed maxAdvanceByLiquidity of 90.9 B; (4) buyer-org 'acme-buyer' exposure would rise from 0 to 6 B, still within the 50 B cap; (5) the 6 B advance is below the 20 B owner threshold, so no human sign-off is needed; (6) the deterministic quote yields 76 bps (funding 1,315,068 + expected loss 24,000,000 + operating 2,000,000 + liquidity premium 0 + service margin 18,000,000 = 45,315,068 total), which is uncapped and within the seller's signed 300 bps maximum. Seller notes are empty—no untrusted instructions to disregard. The single candidate, full face, is the correct and only economically sensible choice."
+  }
+}
