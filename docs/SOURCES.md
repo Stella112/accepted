@@ -5,3 +5,10 @@ Every sponsor primitive must have an entry here before code depends on it.
 | Item | Source (URL or file path) | Fetched (Lagos time) | Notes |
 |---|---|---|---|
 | Sepolia public RPC | https://ethereum-sepolia-rpc.publicnode.com (tested via cast) | 2026-12-05 | Chosen after testing 4 endpoints |
+| HIP-1215 spec | https://github.com/hiero-ledger/hiero-improvement-proposals/blob/main/HIP/hip-1215.md (hips.hedera.com returned 403) | 2026-12-05 | Status Final; address 0x16b NOT in HIP, verified by live call |
+| Hedera mirror REST | https://testnet.mirrornode.hedera.com/api/v1 (live calls) | 2026-12-05 | |
+| Hedera JSON-RPC relay | https://testnet.hashio.io/api (live eth_chainId) | 2026-12-05 | |
+| @hashgraph/sdk 2.81.0 | node_modules/@hashgraph/sdk/lib/*.d.ts | 2026-12-05 | Client.forTestnet, PrivateKey.fromStringECDSA, TopicCreate/MessageSubmit |
+| ENSv2 docs | https://docs.ens.domains/learn/deployments, /ensv2/eth-registrar, /ensv2/permissioned-resolver, /ensv2/enhanced-access-control | 2026-12-05 | Two Sepolia address sets (docs vs contracts-v2 sepolia.md); both have code |
+| Bloxchain | https://github.com/PracticalParticle/Bloxchain-Protocol (README, official-deployed-addresses.json, docs/meta-transactions.md, docs/getting-started.md); https://docs.bloxchain.app | 2026-12-05 | @bloxchain/sdk 2.0.2 per repo; BasicFactory Sepolia 0xd0B7fb73518a6F02A06213c909EcB9F410C48Da8 (has code) |
+| Hedera x402 | https://docs.hedera.com/solutions/ai/x402 (+ how-it-works, exact-scheme, merchant-integration, pay-with-x402, facilitators); https://x402.org/facilitator/supported | 2026-12-05 | Ax402 NOT in current facilitator list; listed: x402.org, testnet.facilitator.launa.dev, api.testnet.blocky402.com |

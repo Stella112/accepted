@@ -6,3 +6,11 @@
 | Public Sepolia RPC `https://ethereum-sepolia-rpc.publicnode.com` responds with chain 11155111 | VERIFIED | `cast chain-id` = 11155111, `cast block-number` = 12272579, 2026-12-05 |
 | `sepolia.drpc.org`, `rpc.sepolia.org` unusable from here; `1rpc.io/sepolia` rate-limited | FAILED | `cast` returned Cloudflare/NEL headers and "cu limit exceeded", 2026-12-05 |
 | Throwaway keys generated locally with `cast wallet new`, stored only in `.env` | VERIFIED | Addresses: deployer 0x7C51250F246705dF49d8dABd6ad142cD2F891FEe, owner 0x401ec8E2FcdDE1E0d06688a6232c7bf02Bf965cF |
+| Hedera operator 0.0.10483052 exists, key type ECDSA_SECP256K1, EVM 0xcb7b6dbda298c435b509d1bb9e7a035f727ac337 | VERIFIED | mirror `/accounts/0.0.10483052`, 2026-12-05 |
+| Hedera JSON-RPC relay `https://testnet.hashio.io/api` is chain 296 | VERIFIED | `eth_chainId` returned 0x128 |
+| `hedera-agent-kit` v4 is published as `@hashgraph/hedera-agent-kit` (latest 4.2.0); unscoped `hedera-agent-kit` tops out at 3.8.2 | VERIFIED | `npm view` dist-tags, 2026-12-05 |
+| S1a HCS: topic created, message submitted, read back from mirror node, exact match | VERIFIED | topic 0.0.11737039, tx 0.0.10483052@1796430538.357503000, seq 1 |
+| S1b Contract deploy via relay with forge (solc 0.8.24, evm cancun) | VERIFIED | Ping 0x7A581fE79B72C08017bD38C4AA45bC207CC7dE29, deploy tx 0xdf1a71d6…dd8c, ping() tx 0xf8de2d14…0526 (45,153 gas) |
+| HIP-1215 system contract is at 0x16b on testnet; `hasScheduleCapacity(uint256,uint256)` (0xdfb4a999) returns true for future second, false for past | VERIFIED | `cast call` 2026-12-05 |
+| S2 HIP-1215: contract called `scheduleCall(address,uint256,uint256,uint64,bytes)` (0x6f5bfde8) on 0x16b; rc 22 SUCCESS; scheduled call to itself fired automatically at expiry | VERIFIED | ScheduleSpike 0x7fd41CACE03F60D379b5Dc1C3157A5254d03F9eA, schedule tx 0x369d83e1…9b6e (1,442,178 gas total incl. capacity check), schedule 0.0.11737065, fired() = 1796430814 |
+| HIP-1215 payer for `scheduleCall` = the calling contract (mirror `payer_account_id` 0.0.11737061 = spike contract); contract was pre-funded with 5 HBAR | VERIFIED | mirror `/schedules/0.0.11737065` |

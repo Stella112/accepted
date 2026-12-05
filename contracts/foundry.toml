@@ -1,0 +1,8 @@
+[profile.default]
+src = "hedera"
+test = "test"
+script = "script"
+out = "out"
+libs = ["lib"]
+solc_version = "0.8.24"
+evm_version = "cancun"
