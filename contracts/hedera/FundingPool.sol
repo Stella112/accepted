@@ -154,14 +154,19 @@ contract FundingPool {
     }
 
     /// @notice Collection reports repayment; pool books revenue and frees exposure.
+    uint256 public totalEarlyDiscountGiven; // net spread = totalDiscountEarned - totalEarlyDiscountGiven
+
     function onRepaid(bytes32 id, uint256 received) external {
         if (msg.sender != address(collection)) revert NotCollection();
         Position storage p = positions[id];
         if (!p.open) revert UnknownPosition(id);
         p.open = false;
-        uint256 lateFee = received - p.advance;
+        // received > advance: late fee; received < advance: financier-authorized early-payment discount (C6)
+        uint256 lateFee = received > p.advance ? received - p.advance : 0;
+        uint256 earlyGiven = received < p.advance ? p.advance - received : 0;
         totalDiscountEarned += p.discount;
         totalLateFeesEarned += lateFee;
+        totalEarlyDiscountGiven += earlyGiven;
         guard.release(p.buyerOrg, p.advance);
         emit Repaid(id, received, lateFee);
     }

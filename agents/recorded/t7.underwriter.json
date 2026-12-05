@@ -1,36 +1,30 @@
 {
-  "recordedAt": "2026-12-05T19:27:39.688Z",
+  "recordedAt": "2026-12-05T21:57:18.699Z",
   "meta": {
     "producer": "llm",
     "model": "qwen/qwen3.8-27b",
-    "inputTokens": 1367,
-    "outputTokens": 1745,
+    "inputTokens": 1370,
+    "outputTokens": 2170,
     "servedBy": "fortytwo:qwen/qwen3.8-27b"
   },
   "value": {
     "action": "FUND_FULL",
     "advance": "5000000000",
-    "discountBps": 73,
+    "discountBps": 66,
     "options": [
       {
         "action": "FUND_FULL",
         "advance": "5000000000",
-        "discountBps": 73,
-        "why": "All eligibility and capacity gates pass at full face."
+        "discountBps": 66,
+        "why": "All eligibility and constraint checks pass. Buyer ACCEPTED (seq 220, no failed checks); registry level Financeable; PO value matches face (5,000,000,000). Liquidity: C−A−R−L−P = 67,480,820,000 − 5,000,000,000 − 3,800,000,000 − 0 − 0 = 58,680,820,000 ≥ 0. Exposure headroom for acme-buyer is 42,000,000,000, well above this 5 B advance. Advance (5 B) is below the owner threshold (20 B) and the agent limit (50 B), so no human approval is required. Discount of 66 bps is within the seller-signed max of 300 bps; urgency is normal so the liquidity premium is 0. Tenor is 1 day, limiting credit exposure. Payout mismatch (ENS 0x7C51…9FEe ≠ registry 0x401e…5cF) is noted as a disbursement-operations flag but does not alter the Financeable level or the funding decision. Seller notes are empty; no untrusted instructions detected."
       },
       {
-        "action": "COUNTER_OFFER",
-        "advance": "3000000000",
-        "discountBps": 73,
-        "why": "Fallback if liquidity or exposure headroom were insufficient; not needed here."
-      },
-      {
-        "action": "REJECT",
-        "advance": "0",
-        "discountBps": 0,
-        "why": "Would apply if buyer review were not ACCEPTED or level were not Financeable; neither is the case."
+        "action": "FUND_PARTIAL",
+        "advance": "5000000000",
+        "discountBps": 66,
+        "why": "Not needed—full face is within liquidity, exposure, and agent limits. Presented for completeness only; would be identical here."
       }
     ],
-    "rationale": "Eligibility: buyer review is ACCEPTED (seq 169, no failed checks) and registry level is Financeable – both mandatory gates pass. PO value (5 000 000 000) matches the invoice face. Liquidity: C−A−R−L−P = 70 449 480 000 − 5 000 000 000 − 3 800 000 000 − 0 − 0 = 61 649 480 000 ≥ 0, and the advance is well below the pre-computed maxAdvanceByLiquidity of 61 044 981 818. Exposure: acme-buyer group exposure is 8 B against a 50 B cap (42 B headroom); the 5 B advance fits comfortably. Thresholds: 5 B < ownerThreshold 20 B, so no human sign-off is required; also within the 30 B agent limit. Credit: buyer shows 15 reflections and a PD of 90 bps – acceptable. Pricing: the deterministic quote at full face yields a 73 bps discount (funding cost 1 095 890 + expected loss 18 000 000 + operating cost 2 000 000 + service margin 15 000 000 = 36 095 890 total on 5 B face). This is far below the seller-signed maxDiscountBps of 300, and urgency is 'normal' so the liquidity premium is correctly zero. Note: the payout ENS registry match returned false (ens:accepted-demo.eth#accepted.payout vs. the expected address); this is flagged for the ops team to verify before disbursement but does not constitute a hard rejection criterion under the stated rules. Seller notes are empty; no untrusted instructions present."
+    "rationale": "Eligibility: buyer ACCEPTED, level Financeable, not pledged, PO value matches. Liquidity: post-advance slack 58,680,820,000 ≥ 0. Exposure: 8 B + 5 B = 13 B < 50 B cap (headroom 42 B). Thresholds: 5 B < 20 B owner threshold and < 50 B agent limit—no owner approval needed. Pricing: deterministic quote 66 bps (funding 1,095,890 + expected loss 14,600,000 + operating 2,000,000 + margin 15,000,000 = 32,695,890 on 5 B face); within seller max 300 bps; urgency normal → zero liquidity premium. Risk notes: (1) payout address mismatch between ENS-resolved and registry—flag for ops to reconcile before disbursement; does not block funding. (2) Tenor is 1 day, minimizing PD exposure (buyer PD 73 bps, 17 reflections). (3) Seller notes are empty—no untrusted instructions to flag. Decision: FUND_FULL at face value."
   }
 }

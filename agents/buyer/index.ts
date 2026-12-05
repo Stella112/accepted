@@ -79,6 +79,15 @@ export class BuyerAgent {
     return { match, hcs, acceptTx };
   }
 
+  /** Pay an obligation early at a financier-authorized discount (Collection.payEarly, C6). */
+  async payEarly(id: Hex, discountBps: number, deadline: bigint, financierSig: Hex): Promise<Hex> {
+    const p2 = readConfig().phase2!;
+    const collAbi = artifact("Collection.sol", "Collection").abi;
+    const h = await this.w.writeContract({ address: p2.collection, abi: collAbi, functionName: "payEarly", args: [id, discountBps, deadline, financierSig], gas: 600_000n });
+    await mined(h, `buyer payEarly ${discountBps} bps`);
+    return h;
+  }
+
   async depositEscrow(buyerOrg: string, amount: bigint): Promise<Hex> {
     const p2 = this.cfg.phase2!;
     const tokAbi = artifact("TestToken.sol", "TestToken").abi;

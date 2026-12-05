@@ -21,31 +21,31 @@
   },
   "deployedAt": "2026-12-05T11:31:33.867Z",
   "phase2": {
-    "collection": "0x727492a86422f704a95827cd72158365e3e07e78",
+    "collection": "0x09d45b2a0d5c0a57c3972dd6863e42b5d7a82ff7",
     "graceSecs": 60,
     "lateFeeBps": 200,
     "retryDelaySecs": 120,
     "pools": {
       "underwriter": {
-        "pool": "0xa621f301d3ad4504b44830e86d27b5ba0a5c28d4",
-        "guard": "0x2a4c19c8b4427cc4eca2a4adb6dc0db0fa7afceb",
+        "pool": "0x16f1ffdb4d56a6d9aa7149b111ee446a1da6605f",
+        "guard": "0x4852d5e50ceae9779a06573048f3d7986934ffa0",
         "agent": "0x491BfC7712033C307c8da99D1968b6749470fEAA",
         "agentEnv": "AGENT_PK_UNDERWRITER"
       },
       "competing-lender": {
-        "pool": "0x73637c127d02a9efefa23c17481154bf29c2c7ab",
-        "guard": "0x193d4dc66356b34587a6d861c2d876ffc07a997b",
+        "pool": "0xc1757754596f73face4220bdafb9845920e397a6",
+        "guard": "0xf9b45b5c1c0d81cee7c6a4aa5974e05b17ddadb9",
         "agent": "0x7a49CFDeAC5665Ba37073dcc6034D0e652b3dA5C",
         "agentEnv": "AGENT_PK_COMPETING_LENDER"
       }
     },
     "deployTxs": {
-      "Collection": "0x1220f36078cb8b987bae381ee7f1d4a6aee748c3125e8ab3b473a563c415f7a6",
-      "PolicyGuard:underwriter": "0xa9d659a38d9e1935dc4099f1dc4b069633cf7428140f34924dac840f15a9809c",
-      "FundingPool:underwriter": "0x583cfc09b87c083de719904543ed43a5e01289ef5f2815ba5eae087c635b9486",
-      "PolicyGuard:competing-lender": "0x281aae0ea1d02c75c10689b9690447faddae709422480d2ef9fc148c23d626e3",
-      "FundingPool:competing-lender": "0xe139b24031cba947b7adaa3bff0dc03a39546b8b920e115768430c7cd5784690"
+      "Collection": "0x2531dbf057ffc86f8a71b72d4873d9b1a8fe5d6b90586e657b443e7ec45c9ef8",
+      "PolicyGuard:underwriter": "0xf2a235ba8d0deaba886070bcaa622d081d82eb174907430a1fb6f0417e22edfa",
+      "FundingPool:underwriter": "0x2357ebc387ff84dc422c9ba800d9cac585dc17b155e095d3a1bc6f9f367e23ef",
+      "PolicyGuard:competing-lender": "0x6dfac23ae9201a648601cf9744f0f13a7a5ae591094b167cd7a0a33ca2c022bc",
+      "FundingPool:competing-lender": "0x65824ab2f6b5d3610459185c40f09985b0f0f7d3ed0f23ca28c6dc00ce07ac9a"
     },
-    "deployedAt": "2026-12-05T12:06:08.455Z"
+    "deployedAt": "2026-12-05T21:23:17.995Z"
   }
 }

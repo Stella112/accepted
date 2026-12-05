@@ -52,7 +52,8 @@ contract FundingTest is Test {
     address admin = makeAddr("admin");
     uint256 ownerPk = 0x0A11CE;
     address owner;
-    address agent = makeAddr("agent");
+    uint256 agentPk = 0xA6E7;
+    address agent = vm.addr(0xA6E7);
     address agent2 = makeAddr("agent2");
     uint256 buyerPk = 0xB0B;
     uint256 sellerPk = 0x5E11;
@@ -464,5 +465,83 @@ contract FundingTest is Test {
             uint8(pool.dryRun(id, 1, 150, 7, 300, _sellerCap(guard, id, 300), "")),
             uint8(PolicyGuard.Reason.AGENT_LIMIT)
         );
+    }
+
+    // ------------------------------------------------------------ C6 early payment
+
+    function _earlySig(uint256 pk, bytes32 id, uint16 bps, uint64 deadline) internal view returns (bytes memory) {
+        (uint8 v, bytes32 r, bytes32 s) = vm.sign(pk, coll.earlyPaymentDigest(id, bps, deadline));
+        return abi.encodePacked(r, s, v);
+    }
+
+    function test_earlyPayment_financierAuthorized() public {
+        bytes32 id = _financeable(FACE);
+        uint256 cash0 = pool.cash();
+        _fund(id, FACE, 150);
+        _escrow(FACE);
+        uint64 dl = due - 1 days;
+        bytes memory sig = _earlySig(agentPk, id, 100, dl); // financier gives 1% for early payment
+        vm.prank(buyer);
+        coll.payEarly(id, 100, dl, sig);
+        assertEq(pool.cash(), cash0 + 150e6 - 100e6, "pool keeps spread minus early discount");
+        assertEq(coll.escrow(BUYER), 100e6, "buyer kept the discount");
+        assertTrue(coll.paidEarly(id));
+        assertEq(guard.exposure(BUYER), 0);
+        assertEq(uint8(reg.getObligation(id).level), uint8(ObligationRegistry.Level.Settled));
+        vm.warp(due + 10);
+        vm.expectRevert(abi.encodeWithSelector(Collection.NotArmed.selector, id));
+        coll.collect(id); // the pending HIP-1215 schedule finds nothing to do
+    }
+
+    function test_revert_earlyPayment_notFinancier() public {
+        bytes32 id = _financeable(FACE);
+        _fund(id, FACE, 150);
+        _escrow(FACE);
+        bytes memory sig = _earlySig(buyerPk, id, 100, due - 1); // buyer cannot authorize its own discount
+        vm.prank(buyer);
+        vm.expectRevert(Collection.BadFinancierSig.selector);
+        coll.payEarly(id, 100, due - 1, sig);
+    }
+
+    function test_revert_earlyPayment_notBuyer() public {
+        bytes32 id = _financeable(FACE);
+        _fund(id, FACE, 150);
+        _escrow(FACE);
+        bytes memory sig = _earlySig(agentPk, id, 100, due - 1);
+        vm.prank(seller);
+        vm.expectRevert(Collection.NotBuyer.selector);
+        coll.payEarly(id, 100, due - 1, sig);
+    }
+
+    function test_revert_earlyPayment_afterDueOrDeadline() public {
+        bytes32 id = _financeable(FACE);
+        _fund(id, FACE, 150);
+        _escrow(FACE);
+        uint64 dl = uint64(block.timestamp + 1 hours);
+        bytes memory sig = _earlySig(agentPk, id, 100, dl);
+        vm.warp(dl + 1);
+        vm.prank(buyer);
+        vm.expectRevert(Collection.TooLate.selector);
+        coll.payEarly(id, 100, dl, sig);
+    }
+
+    function test_revert_earlyPayment_discountAboveAdvance() public {
+        bytes32 id = _financeable(FACE);
+        _fund(id, 1_000e6, 150); // partial: advance 1,000 on 10,000 face
+        _escrow(FACE);
+        bytes memory sig = _earlySig(agentPk, id, 2000, due - 1); // 2,000 discount > 1,000 advance
+        vm.prank(buyer);
+        vm.expectRevert(abi.encodeWithSelector(Collection.DiscountTooLarge.selector, 2_000e6, 1_000e6));
+        coll.payEarly(id, 2000, due - 1, sig);
+    }
+
+    function test_revert_earlyPayment_escrowShort() public {
+        bytes32 id = _financeable(FACE);
+        _fund(id, FACE, 150);
+        _escrow(1_000e6);
+        bytes memory sig = _earlySig(agentPk, id, 100, due - 1);
+        vm.prank(buyer);
+        vm.expectRevert(abi.encodeWithSelector(Collection.EscrowShort.selector, 9_900e6, 1_000e6));
+        coll.payEarly(id, 100, due - 1, sig);
     }
 }

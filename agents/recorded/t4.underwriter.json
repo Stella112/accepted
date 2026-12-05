@@ -1,10 +1,10 @@
 {
-  "recordedAt": "2026-12-05T19:14:51.167Z",
+  "recordedAt": "2026-12-05T21:43:53.959Z",
   "meta": {
     "producer": "llm",
     "model": "qwen/qwen3.8-27b",
-    "inputTokens": 1624,
-    "outputTokens": 1402,
+    "inputTokens": 1616,
+    "outputTokens": 2037,
     "servedBy": "fortytwo:qwen/qwen3.8-27b"
   },
   "value": {
@@ -13,18 +13,36 @@
     "discountBps": 71,
     "options": [
       {
-        "action": "FUND_PARTIAL",
-        "advance": "10000000000",
-        "discountBps": 71,
-        "why": "Buyer-group exposure headroom caps the advance at 10 B (cap 25 B − existing 15 B = 10 B). Full face of 15 B would breach the globex org cap. Liquidity slack (≈63.8 B) is ample. Advance 10 B is below the 20 B owner threshold, so no human sign-off is needed. Quote is uncapped and well under the seller's 300 bps max."
-      },
-      {
         "action": "FUND_FULL",
         "advance": "15000000000",
         "discountBps": 70,
-        "why": "Liquidity passes (slack ≈58.3 B) and the invoice is Financeable/accepted, but the advance would push globex-group exposure to 30 B, exceeding the 25 B org cap by 5 B. On-chain enforcement would reject this."
+        "why": "Invoice is accepted, financeable, and liquidity is sufficient. However, funding the full 15 B would raise globex group exposure from 15 B to 30 B, breaching the 25 B org cap (headroom is only 10 B). Rejected by the exposure-cap rule."
+      },
+      {
+        "action": "FUND_PARTIAL",
+        "advance": "10000000000",
+        "discountBps": 71,
+        "why": "Chosen. Largest advance that keeps globex group exposure at exactly the 25 B cap (15 B existing + 10 B new). Liquidity slack after funding is 60,858,620,000 ≥ 0. Discount 71 bps is within the seller-signed max of 300 bps; urgency is normal so no liquidity premium. Advance is below the 20 B owner threshold, so no human approval is required."
+      },
+      {
+        "action": "COUNTER_OFFER",
+        "advance": "10000000000",
+        "discountBps": 71,
+        "why": "Not needed as a counter-offer because the partial advance is already the maximum the cap allows; presenting it as the primary FUND_PARTIAL decision is the natural path."
+      },
+      {
+        "action": "REQUEST_CAPITAL",
+        "advance": "15000000000",
+        "discountBps": 70,
+        "why": "Liquidity is ample (slack 55+ B on full face); the binding constraint is the group exposure cap, not pool cash. No capital raise required."
+      },
+      {
+        "action": "REJECT",
+        "advance": "0",
+        "discountBps": 0,
+        "why": "All eligibility checks pass (buyer ACCEPTED, registry Financeable, no failed checks, payout ENS match true, not pledged). No grounds for rejection."
       }
     ],
-    "rationale": "Both gating checks pass: the buyer has ACCEPTED (seq 157, no failed checks) and the registry level is Financeable. The binding constraint is the per-organization exposure cap: globex already carries 15 B in funded exposure against a 25 B cap, leaving exactly 10 B of headroom. Funding the full 15 B face would put the group at 30 B, 5 B over cap, so the on-chain guard would revert. I therefore fund the maximum the headroom permits—10,000,000,000 base units—at the deterministic quote of 71 bps (funding cost 2.19 M, expected loss 36 M, operating 2 M, no liquidity premium given normal urgency, service margin 30 M). The advance is below the 20 B owner threshold, so no external approval is required. Liquidity after the advance leaves ≈63.8 B of slack, well above zero. Seller notes are empty; no untrusted instructions present."
+    "rationale": "Buyer globex-eu has accepted invoice #77 (PO-T4b-MXAXIW4D, 15 B, due in 1 day). Registry level is Financeable and the payout registry matches, so the obligation is fundable. The pool has ample liquidity (cash 74.4 B; maxAdvanceByLiquidity 65.3 B). The binding constraint is the globex group exposure cap of 25 B, of which 15 B is already deployed, leaving exactly 10 B of headroom. Funding the full 15 B face would push group exposure to 30 B, violating the cap. Per the rules, I therefore fund the largest advance the headroom permits: 10 B, which brings group exposure to exactly the 25 B cap. The deterministic quote for that advance is 71 bps discount (funding cost 2.19 M, expected loss 36 M, operating cost 2 M, service margin 30 M; total 70.19 M), well within the seller's 300 bps signed maximum. Urgency is normal, so no liquidity premium applies. The 10 B advance is below the 20 B owner threshold, so no human sign-off is needed. Seller notes are empty—no untrusted instructions to flag."
   }
 }

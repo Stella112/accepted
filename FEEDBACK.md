@@ -34,6 +34,10 @@ Written by the builder of Accepted (ETHGlobal Agentic Markets) after building on
 5. **The timelock minimum is 1 day for BasicAccount.** That's fine for us, because the signed meta-transaction path doesn't inherit the delay, but it took reading several pages to confirm that.
 6. **There are no monetary limits in the account.** That is expected, and we enforce spend caps in our own PolicyGuard on Hedera, but a short "what Bloxchain does not do" note would help integrators scope it.
 
+7. **Adding the time-lock path to an existing guarded function takes three batches.** We had to remove the role grants, unregister and re-register the function with more actions, then re-grant. There is no "update supported actions" config action. The requester also needs `EXECUTE_TIME_DELAY_REQUEST` on `executeWithTimeLock` itself, which we found by reading `_validateExecutionAndHandlerPermissions`. That grant is not revocable.
+   - Suggestion: an UPDATE_FUNCTION action, plus a docs note on the two-selector permission check.
+   - Result: the agent's time-locked request is pending ([tx](https://sepolia.etherscan.io/tx/0x4327f00ebda7523e0f95cb932cf9bfc57a2d11b86c070540e118422bdb540a4e)), its approval attempt reverted with `NoPermission` ([tx](https://sepolia.etherscan.io/tx/0xe37eac3b223b2762ddd7d197ba738255932ce3d6cb81ffa263f34ff3a7dce3f8)), and the owner's early approval gives `BeforeReleaseTime`.
+
 ## Would we use it again?
 
 Yes, as the human-approval layer for anything that redirects money: payout accounts, mandate changes, and limit changes. Our wish list:

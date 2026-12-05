@@ -101,7 +101,7 @@ Requirements:
 ```bash
 git clone --recursive <repo-url> accepted && cd accepted
 npm ci
-cd contracts && forge build && forge test && cd ..   # 69 contract tests
+cd contracts && forge build && forge test && cd ..   # 75 contract tests
 npm test                                             # vitest
 npm run typecheck
 npm run dashboard                                    # read-only dashboard, http://localhost:5173, no keys needed
@@ -137,6 +137,14 @@ Timing:
   - EVIDENCE_BATCH (ledger seq 29) holds the root over 191 signed evidence messages for 52 obligations, and anyone can recompute it from the mirror node.
 - **Adaptive model.** When the HBAR runway is LOW, the underwriter switches to `LLM_MODEL_CHEAP`. This is unit-tested, not exercised live, because the balance is OK.
 - **ERC-8004 agent identity** (see Track evidence).
+- **Buyer early-payment discount.** `Collection.payEarly`, `UnderwriterAgent.authorizeEarlyPayment`, `scripts/demo/early-payment.ts`.
+  - Before the due date the buyer may repay from escrow at a discount, but only with an EIP-712 authorization from the financier (the pool's agent).
+  - The agent grants at most the part of its funding discount it has not yet earned, pro-rata by time left. The discount comes only out of the financier's repayment.
+  - Live run: the buyer's self-signed discount reverted (`BadFinancierSig`). The agent granted 68 of the 100 bps asked, and the early payment settled ([tx](https://hashscan.io/testnet/transaction/0x368f5d75cc23a61ebec8f1b4f055a7e89a5605da53a124d29f6078f4cc85b7c5)).
+  - This needed a new Collection, so Collection, pools and guards were redeployed (v4); addresses are in docs/ARCHITECTURE.md.
+- **Bloxchain time-lock path.** `scripts/deploy/bloxchain-timelock.ts`, `scripts/demo/bloxchain-timelock.ts`.
+  - The payout change now also has a time-locked path: the agent may only request it, and only the owner can approve it after the 1-day lock, or cancel it.
+  - Live run: request [0x4327f00e…](https://sepolia.etherscan.io/tx/0x4327f00ebda7523e0f95cb932cf9bfc57a2d11b86c070540e118422bdb540a4e) is pending (txId 20). The agent's approval reverted with `NoPermission` ([tx](https://sepolia.etherscan.io/tx/0xe37eac3b223b2762ddd7d197ba738255932ce3d6cb81ffa263f34ff3a7dce3f8)), and the owner's early approval is rejected with `BeforeReleaseTime`.
 
 ## Real vs simulated
 
@@ -158,8 +166,7 @@ Timing:
 - **External services:** `/verify` and the data service run on localhost. The agent's ENS endpoint record says so.
 - **Not done:**
   - **SaucerSwap top-up.** tUSD is our own Solidity ERC-20, not an HTS token, so no SaucerSwap pool exists for it. HBAR top-ups are plain transfers.
-  - **Bloxchain time-lock path.** Only the signed-approval path is used. BasicAccount's minimum time-lock is 1 day, which would end after the deadline.
-  - **Buyer early-payment discount.**
+  - **Time-lock approval.** The time-locked request is live and pending; it is released only on 2026-12-06 21:32 UTC, after the deadline, so the owner's approval of it is not shown.
   - **Mainnet** (out of scope).
   - **A public `/verify` endpoint.**
 - **Payout record writers:** besides the Bloxchain account, the ENS name admin (the builder) can also write `accepted.payout`.

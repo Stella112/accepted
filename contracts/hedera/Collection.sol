@@ -3,6 +3,8 @@ pragma solidity ^0.8.24;
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
+import {EIP712} from "@openzeppelin/contracts/utils/cryptography/EIP712.sol";
+import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
 
 /// HIP-1215 system contract (address 0x16b verified by live call in Phase 0, docs/TRUTH.md).
 /// Signatures from hip-1215.md; selectors 0xdfb4a999 / 0x6f5bfde8 checked with `cast sig`.
@@ -31,6 +33,11 @@ interface IRegistry {
     function getObligation(bytes32 id) external view returns (Obligation memory);
     function isPool(address pool) external view returns (bool);
     function markSettled(bytes32 id) external;
+    function orgs(bytes32 orgId) external view returns (address signer, address payout, bool exists);
+}
+
+interface IPoolAgent {
+    function agent() external view returns (address);
 }
 
 interface IPoolRepaid {
@@ -52,7 +59,11 @@ interface IPoolRepaid {
 ///      backoff window or scheduleCall does not return SUCCESS (22).
 ///  C5  collect() is permissionless (anyone may trigger it after the due date) so a missed schedule
 ///      can never trap funds; this doubles as the documented keeper fallback.
-contract Collection {
+///  C6  Early payment: before the due date the BUYER (its registered org signer) may repay from escrow at a
+///      discount, but only with an EIP-712 EarlyPayment authorization signed by the FINANCIER (the funding
+///      pool's agent). The discount comes out of the financier's repayment only (never below zero), so the
+///      supplier's remainder is unchanged. Terminal like C1; the pending schedule then finds NotArmed.
+contract Collection is EIP712 {
     using SafeERC20 for IERC20;
 
     IHederaScheduleService public constant HSS = IHederaScheduleService(address(0x16b));
@@ -106,8 +117,21 @@ contract Collection {
     error ScheduleFailed(int64 responseCode);
     error NotArmed(bytes32 id);
     error NotDue(uint64 dueDate);
+    error NotBuyer();
+    error TooLate();
+    error BadFinancierSig();
+    error DiscountTooLarge(uint256 discount, uint256 advance);
+    error EscrowShort(uint256 needed, uint256 balance);
 
-    constructor(IRegistry registry_, IERC20 token_, uint64 graceSecs_, uint16 lateFeeBps_, uint64 retryDelaySecs_) {
+    bytes32 public constant EARLY_PAYMENT_TYPEHASH =
+        keccak256("EarlyPayment(bytes32 obligationId,uint16 discountBps,uint64 deadline)");
+    mapping(bytes32 => bool) public paidEarly;
+
+    event EarlyPaid(bytes32 indexed id, uint256 face, uint256 discount, uint256 toPool, uint256 toSupplier, address financier);
+
+    constructor(IRegistry registry_, IERC20 token_, uint64 graceSecs_, uint16 lateFeeBps_, uint64 retryDelaySecs_)
+        EIP712("AcceptedCollection", "1")
+    {
         registry = registry_;
         token = token_;
         graceSecs = graceSecs_;
@@ -172,6 +196,41 @@ contract Collection {
         registry.markSettled(id);
         IPoolRepaid(a.pool).onRepaid(id, toPool);
         emit Collected(id, face, lateFee, toPool, toSupplier, msg.sender);
+    }
+
+    function earlyPaymentDigest(bytes32 id, uint16 discountBps, uint64 deadline) public view returns (bytes32) {
+        return _hashTypedDataV4(keccak256(abi.encode(EARLY_PAYMENT_TYPEHASH, id, discountBps, deadline)));
+    }
+
+    /// @notice C6: buyer repays before the due date at a financier-authorized discount.
+    function payEarly(bytes32 id, uint16 discountBps, uint64 deadline, bytes calldata financierSig) external {
+        Arm storage a = arms[id];
+        if (a.status != Status.Armed) revert NotArmed(id);
+        IRegistry.Obligation memory o = registry.getObligation(id);
+        (address buyerSigner,,) = registry.orgs(o.buyerOrg);
+        if (msg.sender != buyerSigner) revert NotBuyer();
+        if (block.timestamp >= o.dueDate || block.timestamp > deadline) revert TooLate();
+        address financier = IPoolAgent(a.pool).agent();
+        if (ECDSA.recover(earlyPaymentDigest(id, discountBps, deadline), financierSig) != financier) {
+            revert BadFinancierSig();
+        }
+        uint256 face = o.amount;
+        uint256 discount = (face * discountBps) / 10_000;
+        if (discount > a.advance) revert DiscountTooLarge(discount, a.advance);
+        uint256 paid = face - discount;
+        uint256 bal = escrow[o.buyerOrg];
+        if (bal < paid) revert EscrowShort(paid, bal);
+
+        a.status = Status.Collected;
+        paidEarly[id] = true;
+        escrow[o.buyerOrg] = bal - paid;
+        uint256 toPool = a.advance - discount;
+        uint256 toSupplier = face - a.advance;
+        token.safeTransfer(a.pool, toPool);
+        if (toSupplier > 0) token.safeTransfer(o.payoutSnapshot, toSupplier);
+        registry.markSettled(id);
+        IPoolRepaid(a.pool).onRepaid(id, toPool);
+        emit EarlyPaid(id, face, discount, toPool, toSupplier, financier);
     }
 
     function _findCapacity(uint64 from) internal view returns (uint64) {

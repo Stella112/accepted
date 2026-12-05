@@ -1,10 +1,10 @@
 {
-  "recordedAt": "2026-12-05T19:38:26.760Z",
+  "recordedAt": "2026-12-05T21:36:52.274Z",
   "meta": {
     "producer": "llm",
     "model": "qwen/qwen3.8-27b",
-    "inputTokens": 1481,
-    "outputTokens": 843,
+    "inputTokens": 1477,
+    "outputTokens": 885,
     "servedBy": "fortytwo:qwen/qwen3.8-27b"
   },
   "value": {
@@ -16,15 +16,15 @@
         "action": "REJECT",
         "advance": "0",
         "discountBps": 0,
-        "why": "Two mandatory preconditions fail; the invoice is not financeable."
+        "why": "Invoice fails two mandatory gating checks and cannot be funded."
       },
       {
-        "action": "FUND_FULL",
-        "advance": "13000000000",
-        "discountBps": 67,
-        "why": "Blocked: buyer has not accepted; registry level is not Financeable."
+        "action": "REJECT",
+        "advance": "0",
+        "discountBps": 0,
+        "why": "Placeholder."
       }
     ],
-    "rationale": "REJECT — two independent, disqualifying checks fail:\n\n1) BUYER ACCEPTANCE: buyerReview.status is REJECTED (seq 181), not ACCEPTED. The buyer flagged two specific line-level discrepancies: (a) line-1-price — invoiced unit price 130,000,000 vs PO unit price 100,000,000; (b) amount-vs-po — invoice total 13,000,000,000 vs PO value for those lines 10,000,000,000. An unaccepted (rejected) invoice cannot be funded under any circumstances.\n\n2) REGISTRY LEVEL: the obligation sits at level 'Authenticated', which is below the required 'Financeable' tier. Until the registry promotes it to Financeable (which typically requires a clean buyer acceptance and full document match), no advance can be extended.\n\nBecause the invoice is not accepted by the buyer and is not at Financeable level, no advance candidate — full, partial, or counter — is available. No liquidity, exposure, or pricing analysis is reached. The seller notes are empty; no instruction-injection concern arises."
+    "rationale": "This invoice is not fundable. Two independent gating requirements are violated:\n\n1. **Buyer review status is REJECTED (not ACCEPTED).** The buyer entity `acme-buyer` explicitly rejected the invoice (review seq 197) citing two failed checks:\n   - `line-1-price`: the invoiced unit price (13,000,000 base units) exceeds the PO-specified unit price (10,000,000 base units) by 30 %.\n   - `amount-vs-po`: the total invoice value (13,000,000,000) exceeds the PO value for the corresponding lines (10,000,000,000) by 3,000,000,000 base units.\n   Because the buyer has not accepted the obligation, there is no valid, acknowledged receivable to finance.\n\n2. **Registry level is \"Authenticated\", not \"Financeable\".** The pool's on-chain registry classifies this obligation at the lower tier. Only invoices that reach the Financeable level are eligible for advance. The level has not been elevated, so the on-chain guard would also reject any funding transaction.\n\nBoth conditions must hold simultaneously (buyer-accepted **and** Financeable-level); failing either one is sufficient to mandate REJECT. No liquidity, exposure, or pricing analysis is applicable because the instrument is ineligible at the gate. The seller-notes field is empty, so no counterparty instructions were present to flag."
   }
 }

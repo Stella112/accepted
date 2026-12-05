@@ -1,30 +1,30 @@
 {
-  "recordedAt": "2026-12-05T19:04:54.751Z",
+  "recordedAt": "2026-12-05T21:34:41.347Z",
   "meta": {
     "producer": "llm",
     "model": "qwen/qwen3.8-27b",
-    "inputTokens": 1358,
-    "outputTokens": 1452,
+    "inputTokens": 1351,
+    "outputTokens": 1539,
     "servedBy": "fortytwo:qwen/qwen3.8-27b"
   },
   "value": {
     "action": "FUND_FULL",
     "advance": "10000000000",
-    "discountBps": 71,
+    "discountBps": 64,
     "options": [
       {
         "action": "FUND_FULL",
         "advance": "10000000000",
-        "discountBps": 71,
-        "why": "Buyer ACCEPTED at Financeable level; liquidity slack 91.95B; buyer-org exposure 0 vs 50B cap; advance 10B is below the 20B owner threshold (no human sign-off required); deterministic quote 71 bps is well under the seller's 300 bps cap; tenor 1 day, normal urgency, zero liquidity premium; no pledges, payout ENS matches, seller notes empty."
+        "discountBps": 64,
+        "why": "Invoice is Financeable, buyer ACCEPTED (no failed checks), payout ENS/registry match confirmed. Full face advance of 10,000,000,000 passes every gate: liquidity slack 89,000,500,000 ≥ 0; buyer-org headroom 50,000,000,000 comfortably covers the advance; advance is below the 20,000,000,000 owner threshold so no human co-sign is needed. Quote discountBps 64 is well within the seller-signed cap of 300 bps. Urgency is normal, so no liquidity premium applies. Seller notes are empty; no steering detected. Buyer history (17 reflections, 73 bps PD) is unremarkable for a 1-day tenor. Funding at full face is appropriate."
       },
       {
         "action": "REJECT",
         "advance": "0",
         "discountBps": 0,
-        "why": "Not applicable – all eligibility, liquidity, exposure, and authority checks pass."
+        "why": "Not applicable—no eligibility, liquidity, exposure, or approval check failed."
       }
     ],
-    "rationale": "Eligibility: buyer status ACCEPTED (seq 142, no failed checks), registry level Financeable, not pledged, payout ENS verified. Liquidity: C−A−R−L−P = 102.949B − 10B − 1B − 0 − 0 = 91.949B ≥ 0; advance is 10.7% of maxAdvanceByLiquidity (93.59B). Exposure: acme-buyer group at 0 / 50B cap, 10B fits with 40B to spare. Authority: 10B < 20B owner threshold, so no human co-sign needed. Pricing: deterministic quote for full face yields 71 bps (total 70,191,780) with zero liquidity premium (normal urgency) and is uncapped relative to the 300 bps seller-signed maximum. Tenor is 1 day, PD 90 bps, 15 prior reflections – credit profile is routine. No seller notes present to raise concerns. Fund at full face."
+    "rationale": "All financeability and risk gates are satisfied for a full-face advance of 10,000,000,000. The liquidity rule (C−A−R−L−P = 89,000,500,000 ≥ 0) holds with ample slack. The acme-buyer group has 50 B in headroom against a 50 B cap, so this 10 B advance uses only 20% of the cap. The advance is below the 20 B owner threshold, so the agent can approve autonomously. The deterministic quote prices the advance at 64 bps discount (total 63,391,780 in funding cost, expected loss, operating cost, and service margin; zero liquidity premium given normal urgency), which is far below the seller's 300 bps ceiling. No seller notes were provided. Decision: FUND_FULL at 64 bps."
   }
 }

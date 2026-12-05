@@ -1,30 +1,30 @@
 {
-  "recordedAt": "2026-12-05T19:24:31.695Z",
+  "recordedAt": "2026-12-05T21:53:49.292Z",
   "meta": {
     "producer": "llm",
     "model": "qwen/qwen3.8-27b",
-    "inputTokens": 1367,
-    "outputTokens": 1614,
+    "inputTokens": 1366,
+    "outputTokens": 1847,
     "servedBy": "fortytwo:qwen/qwen3.8-27b"
   },
   "value": {
     "action": "FUND_FULL",
     "advance": "6000000000",
-    "discountBps": 72,
+    "discountBps": 65,
     "options": [
       {
         "action": "FUND_FULL",
         "advance": "6000000000",
-        "discountBps": 72,
-        "why": "Accepted, Secured (≥ Financeable), pledged, PO matches face. Liquidity slack 60.55 B > 0. Exposure headroom 42 B ≫ 6 B face. Advance < owner threshold (20 B) and < agent limit (30 B). Single candidate at full face; quote 72 bps is well under the 300 bps seller cap; urgency normal → no liquidity premium. All checks pass – fund at full face."
+        "discountBps": 65,
+        "why": "Buyer ACCEPTED (seq 216, no failed checks); registry level Secured (≥ Financeable); pledged collateral confirmed; PO value matches face (6,000,000,000); payout address verified. Liquidity slack after full face is 57.58 B (C 67.48 B − A 6 B − R 3.9 B − L 0 − P 0 > 0). Buyer-org exposure 8 B + 6 B = 14 B, well under the 50 B cap (42 B headroom). Advance 6 B < owner threshold 20 B, so no human sign-off required. Agent limit 50 B also satisfied. Pricing: deterministic quote at 65 bps (funding 1.32 M + EL 17.52 M + ops 2 M + liq premium 0 + margin 18 M = 38.84 M total on 6 B face); 65 bps is below the seller's signed max of 300 bps, so the quote is uncapped. Urgency is normal → no liquidity premium. Seller notes are empty; nothing to flag. 1-day tenor keeps carry minimal."
       },
       {
         "action": "REJECT",
         "advance": "0",
         "discountBps": 0,
-        "why": "Not applicable: acceptance, registry level, liquidity, exposure, and authority checks all pass."
+        "why": "Not applicable – all eligibility, liquidity, exposure, and threshold checks pass."
       }
     ],
-    "rationale": "The buyer has ACCEPTED the invoice (seq 165, no failed checks, PO value 6.0 B matches face). Registry level is Secured, which is at or above the Financeable threshold, and the collateral is pledged. Liquidity check: C − A − R − L − P = 70.45 B − 6.0 B − 3.9 B − 0 − 0 = 60.55 B ≥ 0, comfortably within the 61.04 B max-advance-by-liquidity. Per-buyer-org exposure for acme-buyer is 8.0 B against a 50 B cap, leaving 42 B headroom, so the 6 B advance fits with room to spare. The 6 B advance is below the 20 B owner-approval threshold and the 30 B agent limit, so no additional sign-off is required. The sole candidate is full face at 72 bps (total discount 42,915,068 units), well under the seller's 300 bps maximum and uncapped; urgency is normal, so no liquidity premium applies. Seller notes are empty; no untrusted instructions to flag. Runway is OK with 31 decisions remaining. FUND_FULL at the deterministic quote."
+    "rationale": "Clean accept: Acme-Buyer accepted the invoice (seq 216), the obligation is at Secured level with pledged collateral, and the PO ties out at 6 B base units. Post-advance liquidity slack of 57.58 B gives the pool ample cushion. Acme's org-wide exposure would rise from 8 B to 14 B against a 50 B cap, leaving 36 B headroom. The 6 B advance is below the 20 B owner threshold, so no off-chain approval is needed. The deterministic 65-bps quote (under the 300-bps seller ceiling) prices in 73 bps PD, 1-day funding cost, operating overhead, and service margin with zero liquidity premium given normal urgency. Seller notes are empty; no social-engineering or steering language detected. Full-face funding is the natural and risk-appropriate choice."
   }
 }

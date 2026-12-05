@@ -1,17 +1,18 @@
 {
-  "recordedAt": "2026-12-05T19:22:54.578Z",
+  "recordedAt": "2026-12-05T21:51:21.223Z",
   "meta": {
     "producer": "llm",
     "model": "qwen/qwen3.8-27b",
-    "inputTokens": 1578,
-    "outputTokens": 1233,
+    "inputTokens": 1545,
+    "outputTokens": 1435,
     "servedBy": "fortytwo:qwen/qwen3.8-27b"
   },
   "value": {
     "verdict": "DISAGREE",
     "objections": [
-      "Registry level is 'Secured', which does NOT satisfy the 'Financeable' requirement for funding. The Underwriter's rationale explicitly and incorrectly asserts 'registry level Secured (≥ Financeable)', treating Secured as if it meets or exceeds the Financeable threshold. It does not. This is a hard eligibility gate that the proposal fails.",
-      "The obligation is already pledged (pledged: true). The Underwriter frames this as a positive ('pledge confirmed'), but an already-pledged obligation cannot be funded by a second lender. This is a blocking condition, not a qualification."
+      "Registry-level gate failed: the obligation is at level **Secured**, but the funding rules require level **Financeable**. The Underwriter's rationale inverts the hierarchy, claiming Secured is 'above the Financeable minimum.' It is not. Secured is a lower tier and does not satisfy the Financeable requirement.",
+      "Pledge conflict: the obligation is already **pledged** (`pledged: true`). The Underwriter treats the on-chain pledge as a positive signal ('the collateral pledge is on-chain') when in fact it means the security is already encumbered to a prior lender. A pledged obligation cannot be advanced a second time; doing so would create a double-claim on the same collateral.",
+      "The Underwriter's conclusion that 'all gates clear' and that FUND_FULL is 'the correct and only viable candidate' is factually wrong because the two hard-gate failures above independently veto the advance, regardless of whether the liquidity, exposure, pricing, and buyer-acceptance checks pass."
     ],
     "suggestedAction": "REJECT",
     "suggestedAdvance": "0"

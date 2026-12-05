@@ -1,17 +1,18 @@
 {
-  "recordedAt": "2026-12-05T19:24:52.860Z",
+  "recordedAt": "2026-12-05T21:54:22.262Z",
   "meta": {
     "producer": "llm",
     "model": "qwen/qwen3.8-27b",
-    "inputTokens": 1594,
-    "outputTokens": 955,
+    "inputTokens": 1502,
+    "outputTokens": 1733,
     "servedBy": "fortytwo:qwen/qwen3.8-27b"
   },
   "value": {
     "verdict": "DISAGREE",
     "objections": [
-      "Registry level is 'Secured', but funding requires the 'Financeable' level. The Underwriter's rationale incorrectly asserts that Secured is 'at or above the Financeable threshold'; the deterministic rule explicitly states funding requires Financeable and Secured does not satisfy that requirement. The obligation is not financeable at its current registry level.",
-      "The obligation is already pledged (pledged: true), meaning the collateral is already encumbered to another lender. Advancing a second claim against already-pledged collateral violates the single-encumbrance principle and would create a seniority conflict. The Underwriter's rationale mentions the collateral is pledged as a positive ('the collateral is pledged'), inverting what is actually a disqualifying condition."
+      "REGISTRY LEVEL MISMATCH: The obligation's registry level is 'Secured', but funding requires the 'Financeable' level. The Underwriter cited 'Secured' as a positive signal ('the obligation is at Secured level with pledged collateral'), inverting a hard disqualifier into a justification. No advance may be made at this level.",
+      "COLLATERAL ALREADY PLEDGED: The facts state pledged = true, meaning the underlying collateral is already encumbered by another lender. Advancing further against the same asset would create an unsecured or under-secured position. The Underwriter treated 'pledged collateral' as an asset supporting the advance rather than recognizing it as a blocking condition.",
+      "ADVANCE AMOUNT vs. MAX ADVANCE BY LIQUIDITY: Although the C-A-R-L-P slack (57.58 B) is nominally positive, the two conditions above independently disqualify this transaction. No amount of liquidity headroom cures a wrong registry level or a double-pledge of collateral."
     ],
     "suggestedAction": "REJECT",
     "suggestedAdvance": "0"

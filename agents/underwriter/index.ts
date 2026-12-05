@@ -203,6 +203,43 @@ export class UnderwriterAgent {
    * REFLECT after settlement or default: compare predicted vs actual loss, update the buyer's PD, record on HCS.
    * pd update: paid on time x0.9 (floor 25 bps), paid late x1.5, still unpaid past due x3 (cap 5000 bps).
    */
+  /**
+   * Early payment (C6): the buyer offers to pay before the due date in exchange for a discount. Only the
+   * financier can authorize it. Rule (deterministic, not LLM): grant at most the UNEARNED share of the funding
+   * discount, pro-rata by the time left to the due date, so the pool never gives back more than it has not yet
+   * earned. Publishes the decision to HCS and returns the EIP-712 EarlyPayment signature (or null if declined).
+   */
+  async authorizeEarlyPayment(id: Hex, requestedBps: number, validSecs = 600): Promise<{ grantedBps: number; maxBps: number; deadline: bigint; sig: Hex | null; hcs: Published }> {
+    const p2 = this.cfg.phase2!;
+    const regAbi = artifact("ObligationRegistry.sol", "ObligationRegistry").abi;
+    const pos = (await publicClient.readContract({ address: this.lender.pool, abi: this.poolAbi, functionName: "positions", args: [id] })) as readonly [Hex, bigint, bigint, bigint, boolean];
+    const [, advance, discount, , open] = pos;
+    const o = (await publicClient.readContract({ address: this.cfg.registry, abi: regAbi, functionName: "getObligation", args: [id] })) as { dueDate: bigint; amount: bigint };
+    const funded = await publicClient.getContractEvents({ address: this.lender.pool, abi: this.poolAbi, eventName: "Funded", args: { id }, fromBlock: (await publicClient.getBlockNumber()) - 5000n });
+    const fundedAt = funded.length ? (await publicClient.getBlock({ blockNumber: funded.at(-1)!.blockNumber! })).timestamp : 0n;
+    const now = (await publicClient.getBlock()).timestamp;
+    let maxBps = 0;
+    if (open && fundedAt > 0n && now < o.dueDate && o.dueDate > fundedAt) {
+      const unearned = (discount * (o.dueDate - now)) / (o.dueDate - fundedAt);
+      maxBps = Number((unearned * 10_000n) / o.amount);
+    }
+    const grantedBps = Math.min(requestedBps, maxBps);
+    const deadline = now + BigInt(validSecs);
+    const sig = grantedBps > 0
+      ? await this.w.signTypedData({
+          domain: { name: "AcceptedCollection", version: "1", chainId: 296, verifyingContract: p2.collection },
+          types: { EarlyPayment: [{ name: "obligationId", type: "bytes32" }, { name: "discountBps", type: "uint16" }, { name: "deadline", type: "uint64" }] },
+          primaryType: "EarlyPayment",
+          message: { obligationId: id, discountBps: grantedBps, deadline },
+        })
+      : null;
+    const hcs = await signAndPublish(this.w.account, this.role, "collection", grantedBps > 0 ? "EARLY_PAYMENT_AUTHORIZED" : "EARLY_PAYMENT_DECLINED", {
+      obligationId: id, requestedBps, grantedBps, maxBps, deadline: deadline.toString(), advance: advance.toString(), fundingDiscount: discount.toString(),
+      rule: "granted <= unearned funding discount, pro-rata by time left to due date",
+    });
+    return { grantedBps, maxBps, deadline, sig, hcs };
+  }
+
   async reflect(id: Hex): Promise<Published> {
     const topics = readTopics();
     const collAbi = artifact("Collection.sol", "Collection").abi;

@@ -1,0 +1,30 @@
+{
+  "recordedAt": "2026-12-05T21:26:49.660Z",
+  "meta": {
+    "producer": "llm",
+    "model": "qwen/qwen3.8-27b",
+    "inputTokens": 1349,
+    "outputTokens": 1662,
+    "servedBy": "fortytwo:qwen/qwen3.8-27b"
+  },
+  "value": {
+    "action": "FUND_FULL",
+    "advance": "5000000000",
+    "discountBps": 69,
+    "options": [
+      {
+        "action": "FUND_FULL",
+        "advance": "5000000000",
+        "discountBps": 69,
+        "why": "Invoice is at registry level Financeable, buyer has ACCEPTED (seq 189, no failed checks), PO value matches face. Liquidity rule: 100,000,000,000 − 5,000,000,000 − 500,000,000 − 0 − 0 = 94,500,000,000 ≥ 0 (slack 94.5 B; well within maxAdvanceByLiquidity of 90,909,090,909). Buyer-group exposure 0 / cap 50,000,000,000 → full headroom. Advance 5 B < owner threshold 20 B, so no human co-sign required; also under agent limit 50 B. Quote 69 bps (funding 1,095,890 + expected loss 16,200,000 + op 2,000,000 + margin 15,000,000 = 34,295,890 total) is within seller-signed max of 300 bps and uncapped; urgency is normal so no liquidity premium. No counterparty notes present. No grounds for partial, counter, capital request, or rejection."
+      },
+      {
+        "action": "REJECT",
+        "advance": "0",
+        "discountBps": 0,
+        "why": "Not applicable. All eligibility gates pass: level=Financeable, buyerStatus=ACCEPTED, pledged=false, failedChecks=[]. No reason to reject."
+      }
+    ],
+    "rationale": "All hard gates are satisfied. The invoice sits at Financeable level, the buyer accepted it with zero failed checks, and the PO value equals the invoice face. The pool has ~100 B cash against a 5 B advance (after the 10 % reserve of 500 M), leaving 94.5 B of slack—far below the liquidity ceiling. The acme-buyer group carries zero prior exposure against a 50 B cap, so the full 5 B advance fits with room to spare. The advance is below the 20 B owner-approval threshold, so it can be executed autonomously within the 50 B agent limit. The deterministic quote prices the deal at 69 bps (≈0.69 %), composed of funding cost, expected credit loss at 81 bps PD, operating cost, and a standard service margin; no liquidity premium applies because urgency is normal. 69 bps is comfortably under the seller's signed maximum of 300 bps, so the quote is enforceable. Seller notes field is empty; no untrusted instructions present. Decision: fund the full face of 5,000,000,000 base units at 69 bps discount."
+  }
+}

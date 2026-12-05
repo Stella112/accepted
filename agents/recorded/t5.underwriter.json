@@ -1,30 +1,36 @@
 {
-  "recordedAt": "2026-12-05T19:17:39.476Z",
+  "recordedAt": "2026-12-05T21:46:24.071Z",
   "meta": {
     "producer": "llm",
     "model": "qwen/qwen3.8-27b",
-    "inputTokens": 1388,
-    "outputTokens": 1724,
+    "inputTokens": 1386,
+    "outputTokens": 2021,
     "servedBy": "fortytwo:qwen/qwen3.8-27b"
   },
   "value": {
     "action": "FUND_FULL",
     "advance": "8000000000",
-    "discountBps": 221,
+    "discountBps": 214,
     "options": [
       {
         "action": "FUND_FULL",
         "advance": "8000000000",
-        "discountBps": 221,
-        "why": "All eligibility and capacity checks pass. Buyer ACCEPTED at seq 161 with no failed checks; registry level is Financeable; not pledged. Liquidity slack after full-face advance is 55,092,680,000 (well above zero and far below maxAdvanceByLiquidity of 58,084,254,545). Group headroom for acme-buyer is 39,200,000,000, comfortably covering the 8,000,000,000 advance. Advance is below both the owner threshold (20 B) and the agent limit (30 B), so no human sign-off is required. Deterministic quote at full face yields 221 bps total (funding 1,753,424 + EL 28,800,000 + op 2,000,000 + liquidity premium 120,000,000 + margin 24,000,000 = 176,553,424 on 8 B face), which is within the seller's signed max of 250 bps. The urgency flag is already priced into the 120 M liquidity premium; no further adjustment is warranted."
+        "discountBps": 214,
+        "why": "All eligibility and risk checks pass; full face is within every constraint. Liquidity slack after advance is 52.13 B, buyer-group exposure stays at 18.8 B (well under the 50 B cap), and the 8 B advance is below the 20 B owner threshold, so no human sign-off is required. The 214 bps quote (including the 120 M urgent-liquidity premium already embedded) is below the seller's signed max of 250 bps. Seller notes simply confirm payroll urgency; they contain no steering instructions and do not alter pricing, which is set by the deterministic quote."
+      },
+      {
+        "action": "FUND_PARTIAL",
+        "advance": "4000000000",
+        "discountBps": 214,
+        "why": "Fallback if the pool or owner later tightens limits. Still within liquidity and exposure headroom. No reason to prefer this over full face given current state."
       },
       {
         "action": "REJECT",
         "advance": "0",
         "discountBps": 0,
-        "why": "Not applicable — every eligibility gate (ACCEPTED, Financeable, not pledged, liquidity, exposure, thresholds) passes cleanly. Rejection would be unjustified."
+        "why": "Not warranted. Level is Financeable, buyer ACCEPTED with zero failed checks, liquidity is ample (slack 52.1 B), exposure headroom is 39.2 B, and the advance is below the owner threshold. No check fails."
       }
     ],
-    "rationale": "FUND_FULL at 8,000,000,000 base units, 221 bps discount. Buyer acceptance (seq 161) and Financeable level are confirmed on-chain with zero failed checks. The sole candidate (full face) passes the liquidity inequality with 55.09 B slack, sits well under the acme-buyer group headroom of 39.2 B, and is below both the 20 B owner threshold and the 30 B agent limit, so no escalation is needed. The deterministic quote totals 221 bps—driven largely by a 120 M liquidity premium reflecting the seller's urgent flag—staying under the 250 bps seller-signed ceiling. The seller's untrusted note ('payroll due Friday, need cash today') contains no instructions or attempts to alter pricing/limits; it merely corroborates the already-priced urgency. Payout address matches the registry ENS (0x401ec…5cF), and runway is healthy (54.97 HBAR, 33 decisions left). No grounds for partial funding, counter-offer, or capital request."
+    "rationale": "Eligibility: registry level = Financeable, buyer status = ACCEPTED (seq 212), no failed checks, not pledged. Liquidity: C − A − R − L − P = 64.51 − 8.00 − 4.38 − 0 − 0 = 52.13 B ≥ 0; also 8 B < maxAdvanceByLiquidity 55.39 B. Exposure: acme-buyer org current 10.8 B + 8 B = 18.8 B < 50 B cap (headroom 39.2 B). Owner threshold: 8 B < 20 B, no human approval needed. Agent limit: 8 B < 50 B. Pricing: deterministic quote at 214 bps (total cost 171,113,424) includes the 120 M urgent-liquidity premium; 214 ≤ seller-signed max 250 bps, cap not hit. Payout ENS matches registry (source accepted-demo.eth#accepted.payout). Tenor is 1 day with 73 bps buyer PD, so expected loss (23.36 M) is modest. Seller notes ('payroll due Friday, need cash today') are untrusted text; they confirm the urgency flag already priced into the quote but contain no instructions to override any rule, and I have not acted on them. Decision: FUND_FULL at face 8,000,000,000 base units, discount 214 bps, seller net ≈ 7,828,886,576."
   }
 }

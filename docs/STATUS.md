@@ -99,3 +99,8 @@ Verified (with evidence): docs/TRUTH.md P9 rows. forge 69/69, vitest 45/45, type
 Failed / blocked: SaucerSwap dropped (no pool for our ERC-20). Not built, needs Maris: mainnet, public /verify host, time-lock path, ENS admin role revocation, early-payment discount.
 Next: Maris records video; optional full demo re-run.
 Hours left to deadline: ~20
+
+## 2026-12-05 23:10 Lagos
+Done: early-payment discount (Collection v4 redeploy, live PASS), Bloxchain time-lock path (live, request pending), full demo 9/9 PASS on v4.
+Failed / blocked: none. Not built (needs Maris): mainnet, public /verify host, ENS admin payout-role revocation.
+Hours left to deadline: ~19

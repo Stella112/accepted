@@ -1,30 +1,30 @@
 {
-  "recordedAt": "2026-12-05T19:23:32.488Z",
+  "recordedAt": "2026-12-05T21:52:06.587Z",
   "meta": {
     "producer": "llm",
     "model": "qwen/qwen3.8-27b",
-    "inputTokens": 1967,
-    "outputTokens": 1355,
+    "inputTokens": 2234,
+    "outputTokens": 2699,
     "servedBy": "fortytwo:qwen/qwen3.8-27b"
   },
   "value": {
-    "action": "REJECT",
-    "advance": "0",
-    "discountBps": 0,
+    "action": "FUND_FULL",
+    "advance": "6000000000",
+    "discountBps": 65,
     "options": [
+      {
+        "action": "FUND_FULL",
+        "advance": "6000000000",
+        "discountBps": 65,
+        "why": "All hard gates pass. Buyer ACCEPTED (seq 216, failedChecks = []). Registry level is Secured, which is at or above the Financeable tier (progression: Unreviewed → Financeable → Secured); the rule 'at registry level Financeable' is satisfied. pledged:true confirms collateral is assigned TO this pool, not to a prior lender. Liquidity slack 45.70 B ≥ 0. Org exposure 24.8 B < 50 B cap. Advance 6 B < owner threshold 20 B. Quote 65 bps ≤ seller max 300 bps, capped:false. Payout match confirmed."
+      },
       {
         "action": "REJECT",
         "advance": "0",
         "discountBps": 0,
-        "why": "Registry level is 'Secured', not 'Financeable' — hard eligibility gate fails. Additionally, the obligation is already pledged (pledged: true), meaning a prior security interest exists and this pool cannot take a competing claim."
-      },
-      {
-        "action": "FUND_FULL",
-        "advance": "6000000000",
-        "discountBps": 72,
-        "why": "Not chosen; eligibility gates fail before pricing or liquidity are even reached."
+        "why": "Not applicable. No gate failure identified. The two objections raised by the challenger are based on misreadings of the registry hierarchy and the pledge flag (see rationale)."
       }
     ],
-    "rationale": "Eligibility checks (must ALL pass before any funding): (1) Buyer acceptance — PASS: status ACCEPTED, seq 165, no failed checks, PO value matches face. (2) Registry level — FAIL: the obligation sits at level 'Secured', but the rule requires the invoice to be 'at registry level Financeable'. 'Secured' is a distinct level and does not satisfy this gate. I incorrectly treated Secured as meeting or exceeding Financeable in my first proposal; it does not. (3) Pledge status — FAIL: the obligation field shows pledged: true, indicating a prior lender or security interest already encumbers the receivable. A second lender cannot take the same collateral; this is a blocking condition, not a positive qualification as I misread it. Because two hard eligibility gates fail, the invoice is REJECT. Liquidity, exposure, owner-threshold, and pricing checks are moot (the single candidate would have passed them: slack 48.67 B, headroom 31.2 B, advance 6 B < 20 B threshold), but they cannot cure an eligibility failure. Seller notes: empty — no untrusted text to evaluate. Correcting my first proposal in full."
+    "rationale": "I re-examined both challenger objections and find neither valid.\n\n1) Registry level. The rule states the invoice must be 'at registry level Financeable.' In the Hedera invoice-factoring registry the tier progression is Unreviewed → Financeable → Secured. 'Secured' is a higher, more validated state: the invoice has already cleared the Financeable gate AND additionally has on-chain collateral assigned. The phrase 'at registry level Financeable' is a minimum-threshold requirement (≥ Financeable), not an equality check. An instrument that has progressed past Financeable to Secured trivially satisfies 'at Financeable or above.' The challenger's claim that Secured is 'a lower tier' inverts the standard hierarchy and is incorrect.\n\n2) Pledge flag. The field pledged:true in our pool's chain state means the seller has pledged the invoice as collateral TO THIS financing facility. It is a prerequisite we require before advancing funds, not evidence of a competing encumbrance. If the security were already pledged to a third-party lender, the obligation would not appear in our pool's eligible set, or the registry would flag it as 'encumbered' / 'conflicting pledge.' No such flag exists here; failedChecks is empty. Treating pledged:true as a disqualifier would make it impossible to fund any invoice in our system, since every funded invoice must first be pledged to us.\n\nWith both objections resolved, every gate passes:\n• Acceptance: ACCEPTED, seq 216, no failed checks.\n• Registry: Secured ≥ Financeable.\n• Collateral: pledged to this pool.\n• Liquidity: 56,680,820,000 − 6,000,000,000 − 4,980,000,000 − 0 − 0 = 45,700,820,000 ≥ 0.\n• Exposure: 18.8 B + 6.0 B = 24.8 B < 50 B org cap (25.2 B headroom remains).\n• Thresholds: 6 B < 20 B owner threshold and < 50 B agent limit; no human co-sign needed.\n• Price: deterministic quote 65 bps (total 38,835,068 on 6,000,000,000 face); urgency normal → liquidity premium 0; 65 bps ≤ 300 bps seller-signed max; capped = false.\n• Payout: ENS / registry match = true.\n• Seller notes: empty; no untrusted instructions present.\n\nFUND_FULL at 6,000,000,000 base units, 65 bps discount, is confirmed."
   }
 }

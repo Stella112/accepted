@@ -18,9 +18,9 @@ The two chains are linked by signed messages and hashes, not by a bridge. Each a
 | Piece | Address / ID | Source |
 |---|---|---|
 | ObligationRegistry | `0x0754c8ef8b2b477d89220774cf03448406bd579a` | `contracts/hedera/ObligationRegistry.sol` |
-| Collection (HIP-1215 callee) | `0x727492a86422f704a95827cd72158365e3e07e78` | `contracts/hedera/Collection.sol` |
-| Underwriter FundingPool / PolicyGuard | `0xa621f301d3ad4504b44830e86d27b5ba0a5c28d4` / `0x2a4c19c8b4427cc4eca2a4adb6dc0db0fa7afceb` | `FundingPool.sol`, `PolicyGuard.sol` |
-| Competing lender FundingPool / PolicyGuard | `0x73637c127d02a9efefa23c17481154bf29c2c7ab` / `0x193d4dc66356b34587a6d861c2d876ffc07a997b` | same contracts, second deployment |
+| Collection (HIP-1215 callee; also `payEarly`) | `0x09d45b2a0d5c0a57c3972dd6863e42b5d7a82ff7` (v4; v3 `0x727492a8…` retired, its armed collections still fire) | `contracts/hedera/Collection.sol` |
+| Underwriter FundingPool / PolicyGuard | `0x16f1ffdb4d56a6d9aa7149b111ee446a1da6605f` / `0x4852d5e50ceae9779a06573048f3d7986934ffa0` | `FundingPool.sol`, `PolicyGuard.sol` |
+| Competing lender FundingPool / PolicyGuard | `0xc1757754596f73face4220bdafb9845920e397a6` / `0xf9b45b5c1c0d81cee7c6a4aa5974e05b17ddadb9` | same contracts, second deployment |
 | tUSD test token (6 dp) | `0xb3bdf2718d1071e342687172adbaa6207a450735` | `TestToken.sol` |
 | HCS topics | invoice `0.0.11745247`, acceptance `0.0.11745249`, memo `0.0.11745250`, funding `0.0.11745251`, collection `0.0.11745252`, ledger `0.0.11745253` | `config/hcs.json` |
 | ENS name + resolver (Sepolia) | `accepted-demo.eth`, PermissionedResolver `0x5B1A48196F33516e7C398597964272b2FaA54981` | `config/ens.sepolia.json` |
