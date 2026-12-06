@@ -77,7 +77,10 @@ details.tech{background:transparent;border:0;padding:0;margin:10px 0} details.te
 .flow{padding-left:18px;margin:6px 0} .flow li{margin:5px 0;font-size:14px}
 .types{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))} .type{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:12px 14px;border-radius:12px} .type span{font-size:13px;color:var(--muted)} .type em{font-style:normal;font-size:11px;font-weight:700;border-radius:5px;padding:1px 6px} .type em.ok{background:var(--soft);color:var(--green)} .type em.grey{background:#efede8;color:#6b6b64} .type.on{border-color:var(--green);box-shadow:0 0 0 2px #d9e6dd}
 .steps2{padding-left:20px;margin:8px 0} .steps2 li{margin:6px 0;font-size:14px} .result{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
-nav.links a.labn{margin-left:10px;border:1px dashed #c9c6bd} .stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px} @media(max-width:760px){.stat3{grid-template-columns:1fr}}
+nav.links a.labn{border:1px solid var(--green2);color:var(--green);font-weight:600}
+details.more{position:relative;font-size:14px} details.more summary{list-style:none;cursor:pointer;padding:6px 10px;border-radius:6px;color:var(--muted);white-space:nowrap} details.more summary::-webkit-details-marker{display:none} details.more summary.on{color:var(--ink);background:var(--soft)}
+details.more .menu{position:absolute;right:0;top:110%;background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px;display:flex;flex-direction:column;min-width:210px;box-shadow:0 8px 24px rgba(0,0,0,.08);z-index:9} details.more .menu a{padding:7px 10px;border-radius:6px;color:var(--ink);font-size:14px} details.more .menu a:hover{background:var(--soft);text-decoration:none} details.more .menu a.on{background:var(--soft)}
+.tour{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));margin-top:14px} .tour a{display:flex;flex-direction:column;gap:5px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;color:var(--ink)} .tour a:hover{text-decoration:none;border-color:#1a1a19} .tour .n{width:26px;height:26px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700} .tour b{font-size:16px} .tour .go{margin-top:auto;padding-top:6px;font-weight:600;color:var(--green)} .stat3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px} @media(max-width:760px){.stat3{grid-template-columns:1fr}}
 `;
 
 const Tag = ({ t, kind }: { t: string; kind: "ok" | "bad" | "mid" | "grey" }) => <span className={`tag ${kind}`}>{t}</span>;
@@ -95,7 +98,17 @@ const act = (a?: string) => ACTION[a ?? ""] ?? { t: a ?? "—", k: "grey" as con
 const paidBack = (s?: string) => (!s ? undefined : s.startsWith("collected") ? "Paid back" : s.startsWith("armed") ? "Waiting for due date" : s.startsWith("not armed") ? "Not scheduled" : s);
 
 const ROUTES = [["overview", "Workspace"], ["owed", "Owed to me"], ["owe", "I owe"], ["financing", "Finance"], ["recover", "Recover"], ["agents", "My agents"], ["governance", "Governance"], ["obligations", "Obligations"], ["modules", "Modules"], ["explorer", "Proof"], ["lab", "Live Lab (tests)"]] as const;
-const NAV = ROUTES.length;
+// Top bar: a short judge-friendly path; the role workspaces live under "By role".
+const MAIN_NAV = [["overview", "Start here"], ["lab", "Try it live"], ["obligations", "Obligations"], ["financing", "AI decisions"], ["governance", "Payout guard"], ["agents", "ENS agents"], ["explorer", "Proof"]] as const;
+const MORE_NAV = [["owed", "Supplier: owed to me"], ["owe", "Buyer: I owe"], ["recover", "Recover money"], ["modules", "Obligation modules"]] as const;
+const TOUR: { n: string; t: string; d: string; href: string; cta: string }[] = [
+  { n: "1", t: "Run it yourself", d: "Pick a preset (Clean invoice, Inflated vs PO, Prompt injection) and press Create. The real agents act on Hedera testnet while you watch.", href: "#/app/lab", cta: "Open the Live Lab" },
+  { n: "2", t: "Follow one bill", d: "Every bill is a 5-step timeline: created, accepted (EIP-712), underwritten, financed, collected by a HIP-1215 scheduled call.", href: "#/app/obligations", cta: "See obligations" },
+  { n: "3", t: "Read the AI's reasoning", d: "Each decision memo shows inputs, the liquidity rule, the price, and whether the Challenger agreed or disagreed.", href: "#/app/financing", cta: "See AI decisions" },
+  { n: "4", t: "See a spoofed payout rejected", d: "Bloxchain on Sepolia: an agent-only payout change is rejected on-chain; the owner-signed one goes through.", href: "#/app/governance", cta: "See the payout guard" },
+  { n: "5", t: "Check identities on ENS", d: "Agents, mandates and payout addresses are live ENS records; ERC-8004 links verified under draft ENSIP-25.", href: "#/app/agents", cta: "See ENS agents" },
+  { n: "6", t: "Verify on-chain", d: "Every message and transaction, with HashScan and Etherscan links.", href: "#/app/explorer", cta: "See the proof" },
+];
 // ENS names of the demo's registered agents (resolved live on the Agents page; used here to label who did each step).
 const ENS_OF: Record<string, string> = { seller: "seller.accepted-demo.eth", buyer: "buyer.accepted-demo.eth", underwriter: "underwriter.accepted-demo.eth", challenger: "challenger.accepted-demo.eth", "competing-lender": "lender2.accepted-demo.eth" };
 type Route = (typeof ROUTES)[number][0];
@@ -275,8 +288,16 @@ function App() {
   if (route === "overview") body = (
     <>
       <section>
-        <div className="muted">Your workspace</div>
-        <h2 style={{ fontSize: 30, letterSpacing: "-.02em" }}>What would you like to do?</h2>
+        <div className="muted">Start here</div>
+        <h2 style={{ fontSize: 30, letterSpacing: "-.02em" }}>Test Accepted in six steps</h2>
+        <p className="sub">AI agents that check, finance and collect invoices, with the buyer's signed acceptance as the trust anchor. Everything below runs on Hedera testnet and Sepolia; all parties are builder-run demo agents.</p>
+        <div className="tour">
+          {TOUR.map((s) => <a key={s.n} href={s.href}><span className="n">{s.n}</span><b>{s.t}</b><span className="muted">{s.d}</span><span className="go">{s.cta} →</span></a>)}
+        </div>
+      </section>
+      <section>
+        <div className="muted">Or pick a role</div>
+        <h2 style={{ fontSize: 22, letterSpacing: "-.01em" }}>What would you like to do?</h2>
         <p className="sub">Accepted lets businesses and their AI agents prove who owes what, get paid early, and collect automatically. Pick the role you want to play. The organisations and agents below are the demo's real, registered ones.</p>
         <div className="roles">
           {ROLE_CARDS.map((c) => <a key={c.href} href={c.href}><span className="who">{c.who}</span><b>{c.t}</b><span className="muted">{c.d}</span><span className="go">Open →</span></a>)}
@@ -685,7 +706,11 @@ function App() {
       <header className="top">
         <div className="bar">
           <a className="logo" href="#/">accepted<span>.</span></a>
-          <nav className="links">{ROUTES.slice(0, NAV).map(([k, l]) => <a key={k} href={`#/app/${k}`} className={`${route === k ? "on" : ""}${k === "lab" ? " labn" : ""}`}>{l}</a>)}</nav>
+          <nav className="links">{MAIN_NAV.map(([k, l]) => <a key={k} href={`#/app/${k}`} className={`${route === k ? "on" : ""}${k === "lab" ? " labn" : ""}`}>{l}</a>)}</nav>
+          <details className="more" key={route}>
+            <summary className={MORE_NAV.some(([k]) => k === route) ? "on" : ""}>By role ▾</summary>
+            <div className="menu">{MORE_NAV.map(([k, l]) => <a key={k} href={`#/app/${k}`} className={route === k ? "on" : ""}>{l}</a>)}</div>
+          </details>
           <a className="net" href="#/">← About</a>
         </div>
       </header>

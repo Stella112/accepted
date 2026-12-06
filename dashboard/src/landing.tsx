@@ -88,7 +88,7 @@ export function Landing() {
         <div className="hero">
           <h1>Every {I.check()} obligation.<br />Verified, {I.coin()} financed, {I.clock()} settled.</h1>
           <p>The financial trust layer for businesses and autonomous agents. Turn commercial commitments into verifiable obligations, unlock working capital and automate settlement under governed financial authority.</p>
-          <div className="cta"><a className="pill" href="#/app/overview">Choose your role</a><a className="pill light" href="#/app/owed">Create an obligation</a></div>
+          <div className="cta"><a className="pill" href="#/app/overview">Start the guided test</a><a className="pill light" href="#/app/lab">Try it live</a></div>
           <div className="powered">Powered by Hedera, ENSv2 and Bloxchain</div>
         </div>
       </div>
@@ -204,7 +204,7 @@ authority   dry-run PASS · owner approval not required`}</pre>
       <div className="wrap final">
         <h2>Watch an obligation get verified, financed and settled.</h2>
         <p>Write the terms, try an inflated invoice or a prompt-injection attack, and see what the agents and the contracts do. About two minutes, no wallet needed.</p>
-        <div className="cta"><a className="pill" href="#/app/overview">Choose your role</a><a className="pill light" href="#/app/lab">Fraud test lab</a></div>
+        <div className="cta"><a className="pill" href="#/app/overview">Start the guided test</a><a className="pill light" href="#/app/lab">Fraud test lab</a></div>
       </div>
 
       <div className="wrap"><footer><div><a href="#/app/overview">Dashboard</a><a href="#/app/explorer">Protocol explorer</a><a href="#/app/governance">Governance</a></div><div>accepted. · ETHGlobal Agentic Markets · testnet only</div></footer></div>
