@@ -17,6 +17,7 @@ import { accountIdOf, startPaidServer, type Settlement } from "../../agents/lib/
 import { verifyRoute } from "../../agents/underwriter/server.js";
 import { recordLedger } from "../../agents/lib/ledger.js";
 import { runwayStatus } from "../../agents/lib/runway.js";
+import { ensSnapshot } from "../../agents/lib/ens-snapshot.js";
 import accounts from "../../config/accounts.sepolia.json" with { type: "json" };
 
 const envInt = (k: string, d: number) => Number((process.env[k] ?? "").split("#")[0].trim() || d);
@@ -30,7 +31,9 @@ const byIp = new Map<string, number[]>();
 let today = new Date().toISOString().slice(0, 10), todayCount = 0;
 let running = false;
 
-const uwId = await accountIdOf(accounts.underwriter);
+// The mirror node occasionally fails a lookup; retry so a transient outage can't crash-loop the service.
+const retry = async <T,>(f: () => Promise<T>, n = 6): Promise<T> => { for (let i = 1; ; i++) { try { return await f(); } catch (e) { if (i >= n) throw e; await new Promise((r) => setTimeout(r, 2000 * i)); } } };
+const uwId = await retry(() => accountIdOf(accounts.underwriter));
 const builderIds = new Set<string>([need("HEDERA_OPERATOR_ID"), ...(await Promise.all(Object.entries(accounts).filter(([k]) => !k.startsWith("_")).map(([, a]) => accountIdOf(a).catch(() => ""))))].filter(Boolean));
 
 async function pump() {
@@ -70,6 +73,7 @@ createServer(async (req, res) => {
       const rw = await runwayStatus(uwId).catch(() => undefined);
       return send(res, 200, { queue: queue.length, running, jobsLeftToday: Math.max(0, PER_DAY - todayCount), perIpPerHour: PER_IP_HOUR, runway: rw, verifyPriceHbar: 0.1, underwriterAccount: uwId });
     }
+    if (req.method === "GET" && url.pathname === "/api/ens") return send(res, 200, await ensSnapshot()); // live Sepolia ENSv2 resolution, cached 60 s
     if (req.method === "GET" && url.pathname.startsWith("/api/jobs/")) {
       const job = jobs.get(url.pathname.split("/").pop() ?? "");
       if (!job) return send(res, 404, { error: "no such job" });

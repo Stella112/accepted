@@ -1,6 +1,6 @@
 // Browser-side readers. HCS: mirror node REST (chunk reassembly + envelope signature check, same rules as
 // agents/lib/mirror.ts). Chain: Collection.arms(id) via the Hedera JSON-RPC relay.
-import { createPublicClient, http, parseAbi, verifyMessage, type Hex } from "viem";
+import { createPublicClient, http, keccak256, parseAbi, toHex, verifyMessage, type Hex } from "viem";
 import { hashJson } from "../../agents/lib/canonical.ts";
 import hcs from "../../config/hcs.json";
 import hedera from "../../config/hedera.json";
@@ -101,4 +101,11 @@ export async function readPool(which: "underwriter" | "competing-lender"): Promi
     r<number>(p.guard, guardAbi, "reserveBps"), r<bigint>(p.guard, guardAbi, "ownerThreshold"), r<bigint>(p.guard, guardAbi, "agentLimit", [p.agent]),
   ]);
   return { cash, outstanding, discountEarned, lateFees, earlyGiven, groupCap, reserveBps: Number(reserveBps), ownerThreshold, agentLimit };
+}
+
+// Outstanding advance per economic group (PolicyGuard.exposure(orgId)), orgId = keccak256("org:<name>") as in agents/lib/match.ts.
+export async function readExposure(orgs: string[]): Promise<Record<string, bigint>> {
+  const guard = (cfg.phase2!.pools.underwriter as { guard: Hex }).guard;
+  const vals = await Promise.all(orgs.map((o) => client.readContract({ address: guard, abi: guardAbi, functionName: "exposure", args: [keccak256(toHex(`org:${o}`))] } as never) as Promise<bigint>));
+  return Object.fromEntries(orgs.map((o, i) => [o, vals[i]]));
 }

@@ -1,6 +1,8 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "dashboard", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dashboard"], "port": 5173 }
+    { "name": "dashboard", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dashboard"], "port": 5173 },
+    { "name": "dashboard-alt", "runtimeExecutable": "npx", "runtimeArgs": ["vite", "dashboard", "--port", "5174", "--strictPort", "--bypass-lock"], "port": 5174 },
+    { "name": "api", "runtimeExecutable": "npx", "runtimeArgs": ["tsx", "scripts/server/api.ts"], "port": 8410 }
   ]
 }

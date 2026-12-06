@@ -104,3 +104,9 @@ Hours left to deadline: ~20
 Done: early-payment discount (Collection v4 redeploy, live PASS), Bloxchain time-lock path (live, request pending), full demo 9/9 PASS on v4.
 Failed / blocked: none. Not built (needs Maris): mainnet, public /verify host, ENS admin payout-role revocation.
 Hours left to deadline: ~19
+
+## 2026-12-06 14:40 Lagos
+Done: product UX pass (past the 14:00 feature freeze, at Maris's request; UI only, no contract or agent changes). The landing CTAs now open the role workspace instead of Live Lab. Governance and Obligations are in the nav, and Live Lab is marked as tests. Each obligation's timeline names the agent ENS identity behind every step and the mandate's ENS source. Governance shows the Bloxchain roles (owner signs, the underwriter broadcasts, recovery) and both T7 runs. Finance decisions show the memo inputs: PO match, PD, group exposure and C-A-R-L-P per candidate. Live ENS snapshot via GET /api/ens.
+Verified (with evidence): dashboard tsc clean; vite build OK; vitest 45/45; checked in the local browser against live mirror/RPC/ENS data.
+Failed / blocked: not yet deployed to the VPS (this session has no VPS access; Maris to deploy).
+Hours left to deadline: ~3.3

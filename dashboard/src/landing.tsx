@@ -78,17 +78,17 @@ export function Landing() {
   return (
     <div className="lp">
       <style>{landingCss}</style>
-      <div className="ribbon">Live on Hedera testnet and Sepolia. <a href="#/app/lab">Create an obligation and watch the agents work →</a></div>
+      <div className="ribbon">Live on Hedera testnet and Sepolia. <a href="#/app/owed">Create an obligation and watch the agents work →</a></div>
       <div className="wrap">
         <div className="nav">
           <a className="brand" href="#/"><i />accepted.</a>
-          <nav><a className="hide" href="#how">How it works</a><a className="hide" href="#finance">Finance</a><a className="hide" href="#trust">Trust</a><a href="#/app/overview">Dashboard</a></nav>
+          <nav><a className="hide" href="#how">How it works</a><a className="hide" href="#finance">Finance</a><a className="hide" href="#trust">Trust</a><a href="#/app/overview">Open the app</a></nav>
         </div>
 
         <div className="hero">
           <h1>Every {I.check()} obligation.<br />Verified, {I.coin()} financed, {I.clock()} settled.</h1>
           <p>The financial trust layer for businesses and autonomous agents. Turn commercial commitments into verifiable obligations, unlock working capital and automate settlement under governed financial authority.</p>
-          <div className="cta"><a className="pill" href="#/app/obligations">Explore obligations</a><a className="pill light" href="#/app/lab">Run live demo</a></div>
+          <div className="cta"><a className="pill" href="#/app/overview">Choose your role</a><a className="pill light" href="#/app/owed">Create an obligation</a></div>
           <div className="powered">Powered by Hedera, ENSv2 and Bloxchain</div>
         </div>
       </div>
@@ -204,7 +204,7 @@ authority   dry-run PASS · owner approval not required`}</pre>
       <div className="wrap final">
         <h2>Watch an obligation get verified, financed and settled.</h2>
         <p>Write the terms, try an inflated invoice or a prompt-injection attack, and see what the agents and the contracts do. About two minutes, no wallet needed.</p>
-        <div className="cta"><a className="pill" href="#/app/lab">Run live demo</a><a className="pill light" href="#/app/overview">Open dashboard</a></div>
+        <div className="cta"><a className="pill" href="#/app/overview">Choose your role</a><a className="pill light" href="#/app/lab">Fraud test lab</a></div>
       </div>
 
       <div className="wrap"><footer><div><a href="#/app/overview">Dashboard</a><a href="#/app/explorer">Protocol explorer</a><a href="#/app/governance">Governance</a></div><div>accepted. · ETHGlobal Agentic Markets · testnet only</div></footer></div>
