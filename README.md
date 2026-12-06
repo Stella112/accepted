@@ -7,6 +7,19 @@ Testnet only: Hedera testnet for money and evidence, Sepolia for ENS identity an
 
 ![Accepted landing page](docs/screenshots/01-landing.png)
 
+### At a glance (30 seconds)
+
+| What | Proof (one click) |
+|---|---|
+| Buyer signs the exact invoice terms (EIP-712), AI lender funds it in one atomic tx | [funding tx on HashScan](https://hashscan.io/testnet/transaction/0xca7b1c6ff9a2308c171eedb658538ecd23f5f0230a828a5f0e5d6e9a1b2a5bbe) (child: SCHEDULE CREATE) |
+| Hedera collects on the due date by itself (HIP-1215, no keeper) | [collection tx](https://hashscan.io/testnet/transaction/0xf8548feef305d2df5b402c70b9916a2c77fb341edf68b70b9a58c32383cebd29) (Scheduled: True) |
+| AI decision memos and the Challenger, on a public log before money moves | [HCS memo topic 0.0.11745250](https://hashscan.io/testnet/topic/0.0.11745250) |
+| Same invoice pledged twice → reverted | [AlreadyPledged revert](https://hashscan.io/testnet/transaction/0x87217e29995f4def749b61a4b23436883bb1906364a85b8e71d979f6dc66f884) |
+| Prompt injection can't make the AI overspend → PolicyGuard reverts | [PolicyViolation revert](https://hashscan.io/testnet/transaction/0x60622017e8d69339746349bff27dfd69dcd2f8d58663c5655bbc7cd630b10c65) |
+| Spoofed payout change rejected, owner-signed one applied (Bloxchain, Sepolia) | [rejected](https://eth-sepolia.blockscout.com/tx/0x95069b2fe2cb3e3b2d97b94efc342a9276ae246dbd5f573c5d287bbc2356fc01) · [approved](https://eth-sepolia.blockscout.com/tx/0x90b5067e596c27928ccf18219a76ca18dc91a5c62a6d749541d8dfa5c4b16669) |
+| Mandates, payouts and agent identities are live ENS records | [ENS agents page](https://accepted.38-49-209-149.sslip.io/#/app/agents) |
+| Test it yourself, no wallet needed | [Try it live](https://accepted.38-49-209-149.sslip.io/#/app/lab) |
+
 ## The problem, in 20 seconds
 
 Invoices and receivables are claims that nobody can check. The same invoice gets pledged to several lenders, amounts get inflated against the purchase order, and bank details get swapped by spoofed change requests. AI agents now spend money too, often without a clear mandate. Lenders rely on paperwork and trust.
@@ -46,6 +59,14 @@ Every step leaves evidence on Hedera Consensus Service: the invoice, the accepta
 **Agents are ENS names.** Each agent has endpoint and capability records. Its ERC-8004 identity on Hedera is linked and verified under draft ENSIP-25.
 
 ![Agents on ENS](docs/screenshots/06-agents-ens.png)
+
+**Real transactions, not just UI.** The funding transaction creates its own HIP-1215 schedule, and the collection later fires by itself on HashScan. On Sepolia, the agent-signed payout change fails while the owner-signed one succeeds.
+
+![HashScan: funding tx with child SCHEDULE CREATE](docs/screenshots/08-hashscan-funding-schedule.png)
+
+![HashScan: scheduled collection, Scheduled = True](docs/screenshots/09-hashscan-scheduled-collection.png)
+
+![Blockscout (Sepolia): spoofed payout change failed, owner-signed change succeeded](docs/screenshots/10-bloxchain-sepolia.png)
 
 **Beyond one lender.** Five more mechanisms run live on testnet in one contract: authority certificates, mandate capacity, partial financing across lenders, binding quotes and disputes. They are standalone: deployed, tested and run on a real obligation, but **not yet wired into the main `fund()` path**.
 
