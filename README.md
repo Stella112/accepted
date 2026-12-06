@@ -1,29 +1,66 @@
 # Accepted
 
-**An autonomous obligation and working-capital protocol. Testnet only (Hedera testnet + Sepolia). ETHGlobal Agentic Markets.**
+**AI agents that check, finance and collect invoices, where the buyer's signed acceptance is the trust anchor and every decision is on a public record.**
+Testnet only: Hedera testnet for money and evidence, Sepolia for ENS identity and Bloxchain approvals. Built for ETHGlobal Agentic Markets.
 
-An obligation is a promise to pay, with terms, proof of performance, and enforcement. The demo applies this to invoice financing:
+**[Try it live →](https://accepted.38-49-209-149.sslip.io)** · [Repo](https://github.com/Stella112/accepted) · [How the agent decides](#how-the-agent-decides) · [Quickstart](#quickstart) · [Real vs simulated](#real-vs-simulated)
 
-1. A supplier's invoice is checked by the buyer's agent against an ENS mandate, the purchase order and a signed delivery receipt.
-2. The buyer's agent accepts it with an EIP-712 signature.
-3. An underwriting agent reasons about it, and a Challenger agent tries to refute that reasoning.
-4. A policy contract the model cannot override checks the decision.
-5. The pool funds the invoice early at a discount in one atomic Hedera transaction.
-6. On the due date, Hedera's HIP-1215 scheduler collects it automatically.
+![Accepted landing page](docs/screenshots/01-landing.png)
 
-**The problem:**
-- Receivables run on claims that nobody can check: inflated invoices, the same invoice pledged to several lenders, and spoofed changes to bank details.
-- Agents spend without clear mandates.
+## The problem, in 20 seconds
 
-Accepted makes **the buyer's signed acceptance** the trust anchor, makes the agent reason about risk rather than follow a script, and puts every step on a public record.
+Invoices and receivables are claims that nobody can check. The same invoice gets pledged to several lenders, amounts get inflated against the purchase order, and bank details get swapped by spoofed change requests. AI agents now spend money too, often without a clear mandate. Lenders rely on paperwork and trust.
 
-> Nothing here is presented as fact unless it is VERIFIED in [docs/TRUTH.md](docs/TRUTH.md) with a tx hash or command output. Everything simulated is labelled; see "Real vs simulated" below.
+## What Accepted does
 
+An obligation is a promise to pay, with terms, proof of performance and enforcement. The demo applies this to invoice financing:
 
-**Try it live:** https://accepted.38-49-209-149.sslip.io · **Repo:** https://github.com/Stella112/accepted
-- **Submit your own invoice** (or a preset: clean, inflated vs PO, urgent, prompt injection, big invoice) and watch the real agents handle it on Hedera testnet. All parties are builder-run demo agents; you set the terms.
-- **Limits:** face value up to 30,000 tUSD, one run at a time, and runs stop automatically if the agent's HBAR runs low (per-visitor and daily caps exist but are off by default).
-- **Pay for verification:** `GET https://accepted.38-49-209-149.sslip.io/verify/<obligationId>` is paid over x402 on Hedera testnet (0.1 HBAR to the underwriter). Every payment is a signed ledger row on HCS, tagged `external` unless the payer is a builder account.
+1. **Mandate (ENS).** The buyer's human writes a spend mandate and payout accounts into ENS records on Sepolia. The agents read these records and have no hard-coded values.
+2. **Invoice → acceptance.** The buyer's agent checks the invoice against the mandate, the purchase order and a signed delivery receipt (three-way match), then signs the exact terms version with EIP-712.
+3. **Underwrite.** An AI lender writes a structured decision memo (fund, partial, counter-offer or refuse). A second AI, the Challenger, tries to refute the memo.
+4. **Guardrails.** The PolicyGuard contract enforces exposure caps, the liquidity rule, the maximum discount and owner approval for large advances. The model cannot override it.
+5. **Fund.** One atomic Hedera transaction runs the duplicate-pledge check, pays the supplier's snapshotted payout address and arms collection.
+6. **Collect.** A HIP-1215 scheduled call collects on the due date and applies late fees.
+7. **Protect payouts.** A payout-address change goes through a Bloxchain account. The agent can only request it, and the owner approves it by signature. A spoofed change is rejected on-chain.
+
+Every step leaves evidence on Hedera Consensus Service: the invoice, the acceptance, the memo hash (posted *before* the money moves), the funding, the collection and a revenue/cost ledger.
+
+## What you'll see (screenshots of the live site)
+
+**Pick a role.** Supplier, buyer, financier, recovery and agent owner each get their own workspace.
+
+![Role workspace](docs/screenshots/02-workspace.png)
+
+**Every obligation is a timeline.** Each step names the ENS agent that acted, where the mandate was read, and links to the proof on HashScan.
+
+![Obligation timeline](docs/screenshots/03-obligation-timeline.png)
+
+**The AI's reasoning is public.** This is a live decision memo: the invoice was inflated 30% against its purchase order, so the buyer's agent refused it and the AI lender said no. The inputs table shows the bill vs the PO, the learned default estimate, group exposure and the liquidity rule `C − A − R − L − P`.
+
+![Decision memo: inflated invoice refused](docs/screenshots/04-finance-decision.png)
+
+**Humans keep control of payouts (Bloxchain on Sepolia).** The owner signs, the agent can only broadcast, and a spoofed change is rejected on-chain. Tx hashes are listed for both outcomes.
+
+![Bloxchain governance](docs/screenshots/05-governance-bloxchain.png)
+
+**Agents are ENS names.** Each agent has endpoint and capability records. Its ERC-8004 identity on Hedera is linked and verified under draft ENSIP-25.
+
+![Agents on ENS](docs/screenshots/06-agents-ens.png)
+
+**Beyond one lender.** Five more mechanisms run live on testnet in one contract: authority certificates, mandate capacity, partial financing across lenders, binding quotes and disputes. They are standalone: deployed, tested and run on a real obligation, but **not yet wired into the main `fund()` path**.
+
+![Obligation modules](docs/screenshots/07-modules.png)
+
+## Try it in 2 minutes
+
+Open **https://accepted.38-49-209-149.sslip.io** and click **Open the app**.
+
+- **Just looking?** Go to *Obligations* and click any bill to read its story, then to *Finance* to read the AI memos (look for "second AI disagreed").
+- **Want to test it?** Go to *Live Lab (tests)* and submit your own invoice, or pick a preset: clean, inflated vs PO, urgent, prompt injection or a big invoice. The real agents handle it on Hedera testnet. All parties are builder-run demo agents; you set the terms. Face value is capped at 30,000 tUSD, and one run happens at a time. Runs stop automatically if the agent's HBAR runs low.
+- **Want to pay the agent?** `GET https://accepted.38-49-209-149.sslip.io/verify/<obligationId>` is paid over x402 on Hedera testnet (0.1 HBAR to the underwriter). Every payment is a ledger row on HCS, tagged `external` unless the payer is a builder account.
+- **Want to run it yourself?** See [Quickstart](#quickstart).
+
+> Nothing here is presented as fact unless it is VERIFIED in [docs/TRUTH.md](docs/TRUTH.md) with a tx hash or command output. Everything simulated or builder-owned is labelled; see [Real vs simulated](#real-vs-simulated).
 
 ## Why two chains
 
