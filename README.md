@@ -20,7 +20,10 @@ Accepted makes **the buyer's signed acceptance** the trust anchor, makes the age
 > Nothing here is presented as fact unless it is VERIFIED in [docs/TRUTH.md](docs/TRUTH.md) with a tx hash or command output. Everything simulated is labelled; see "Real vs simulated" below.
 
 
-**Live dashboard (read-only, testnet data read in your browser):** https://accepted.38-49-209-149.sslip.io
+**Try it live:** https://accepted.38-49-209-149.sslip.io
+- **Submit your own invoice** (or a preset: clean, inflated vs PO, urgent, prompt injection, big invoice) and watch the real agents handle it on Hedera testnet. All parties are builder-run demo agents; you set the terms.
+- **Limits:** 3 runs per visitor per hour, 25 per day, face value up to 30,000 tUSD, and runs stop automatically if the agent's HBAR runs low.
+- **Pay for verification:** `GET https://accepted.38-49-209-149.sslip.io/verify/<obligationId>` is paid over x402 on Hedera testnet (0.1 HBAR to the underwriter). Every payment is a signed ledger row on HCS, tagged `external` unless the payer is a builder account.
 
 ## Why two chains
 

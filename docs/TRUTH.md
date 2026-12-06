@@ -108,3 +108,4 @@
 | P11 fresh clone at 73df4e2: npm ci, forge 75/75, vitest 45/45, typecheck (agents + dashboard), dashboard build | VERIFIED | clone in scratchpad |
 | P11 dashboard: fixed collection status for invoices armed on retired Collections (showed "not armed"); after fix 35/35 funded invoices show collected | VERIFIED | commit 73df4e2; browser check |
 | P12 dashboard hosted at https://accepted.38-49-209-149.sslip.io (Caddy static site on the builder's VPS, Caddyfile backed up first); loads 43/43 funded invoices as collected, no RPC errors | VERIFIED | curl 200; browser check |
+| P13 public Try-it on hbar-vps (systemd accepted-api, Caddy /api and /verify): public inflated invoice job A350AAB3 -> buyer REJECTED, REJECT, NOT_FUNDED (memo seq 364); unpaid /verify -> 402; local API test job BEA984F0 FUND_FULL 50 bps fund 0x235bf1a5f6b76e44fcf544a2c503082691146cf1338a019c569c54dfec9d2d2f | VERIFIED | curl against https://accepted.38-49-209-149.sslip.io |

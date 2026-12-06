@@ -87,7 +87,7 @@ function App() {
     <main>
       <style>{css}</style>
       <h1>Accepted: invoice acceptance, underwriting and collection</h1>
-      <div className="muted">Hedera testnet (money + evidence) and Sepolia (ENS + Bloxchain). Read-only. Data: mirror node + JSON-RPC, live.</div>
+      <div className="muted">Hedera testnet (money + evidence) and Sepolia (ENS + Bloxchain). Tables read live from the mirror node and JSON-RPC; "Try it" runs the real agents on your invoice.</div>
       <div className="note">
         <b>Real vs simulated.</b> Transactions, HCS messages and signatures are real testnet records. Every organisation, invoice,
         purchase order and delivery receipt is demo data created by the builder. tUSD is a builder-minted test token. All agent
