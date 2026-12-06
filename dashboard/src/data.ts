@@ -109,3 +109,45 @@ export async function readExposure(orgs: string[]): Promise<Record<string, bigin
   const vals = await Promise.all(orgs.map((o) => client.readContract({ address: guard, abi: guardAbi, functionName: "exposure", args: [keccak256(toHex(`org:${o}`))] } as never) as Promise<bigint>));
   return Object.fromEntries(orgs.map((o, i) => [o, vals[i]]));
 }
+
+// ObligationExtensions (standalone module, Hedera testnet; scripts/demo/extensions.ts). Live state only.
+import extCfg from "../../config/extensions.hedera.json";
+export const extensions = extCfg as { address: Hex; deployTx: Hex; verifier: Hex; runs: { at: string; obligationId: Hex; invoiceNumber: string; steps: { step: string; result: string; tx?: Hex; detail?: string }[] }[] };
+const extAbi = parseAbi([
+  "function authority(bytes32) view returns (address agent, address payout, bytes32 mandateHash, uint32 version, uint256 capacity, uint64 validUntil, bytes32 sourceBlockHash)",
+  "function minMandateVersion(bytes32) view returns (uint32)",
+  "function isAuthorized(bytes32,address) view returns (bool)",
+  "function committed(bytes32) view returns (uint256)",
+  "function available(bytes32) view returns (uint256)",
+  "function assignedFace(bytes32) view returns (uint256)",
+  "function remainingFace(bytes32) view returns (uint256)",
+  "function quoteCount() view returns (uint256)",
+  "function frozen(bytes32) view returns (bool)",
+  "function settled(bytes32) view returns (bool)",
+  "function getAssignments(bytes32) view returns ((address lender, uint256 face, uint256 advance)[])",
+]);
+export type ExtState = {
+  authority: { agent: Hex; payout: Hex; version: number; capacity: bigint; validUntil: bigint; sourceBlockHash: Hex };
+  supplierAuthority: { agent: Hex; payout: Hex; version: number };
+  minVersion: number; authorized: boolean; committed: bigint; available: bigint;
+  assigned: bigint; remaining: bigint; quotes: bigint; frozen: boolean; settled: boolean;
+  assignments: { lender: Hex; face: bigint; advance: bigint }[];
+};
+export async function readExtensions(): Promise<ExtState | undefined> {
+  const run = extensions.runs?.at(-1);
+  if (!run) return undefined;
+  const r = <T,>(functionName: string, args: unknown[] = []) => client.readContract({ address: extensions.address, abi: extAbi, functionName, args } as never) as Promise<T>;
+  const org = keccak256(toHex("org:acme-buyer")), sup = keccak256(toHex("org:sunrise-supplier")), id = run.obligationId;
+  const [a, s, minVersion, committed, available, assigned, remaining, quotes, frozen, settled, assignments] = await Promise.all([
+    r<readonly [Hex, Hex, Hex, number, bigint, bigint, Hex]>("authority", [org]), r<readonly [Hex, Hex, Hex, number, bigint, bigint, Hex]>("authority", [sup]),
+    r<number>("minMandateVersion", [org]), r<bigint>("committed", [org]), r<bigint>("available", [org]), r<bigint>("assignedFace", [id]),
+    r<bigint>("remainingFace", [id]), r<bigint>("quoteCount"), r<boolean>("frozen", [id]), r<boolean>("settled", [id]),
+    r<readonly { lender: Hex; face: bigint; advance: bigint }[]>("getAssignments", [id]),
+  ]);
+  const authorized = await r<boolean>("isAuthorized", [org, a[0]]);
+  return {
+    authority: { agent: a[0], payout: a[1], version: Number(a[3]), capacity: a[4], validUntil: a[5], sourceBlockHash: a[6] },
+    supplierAuthority: { agent: s[0], payout: s[1], version: Number(s[3]) },
+    minVersion: Number(minVersion), authorized, committed, available, assigned, remaining, quotes, frozen, settled, assignments: [...assignments],
+  };
+}

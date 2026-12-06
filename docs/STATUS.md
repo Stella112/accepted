@@ -110,3 +110,22 @@ Done: product UX pass (past the 14:00 feature freeze, at Maris's request; UI onl
 Verified (with evidence): dashboard tsc clean; vite build OK; vitest 45/45; checked in the local browser against live mirror/RPC/ENS data.
 Failed / blocked: not yet deployed to the VPS (this session has no VPS access; Maris to deploy).
 Hours left to deadline: ~3.3
+
+## 2026-12-06 15:20 Lagos
+Done (at Maris's request, after the freeze):
+- **ObligationExtensions module on Hedera testnet:** cross-chain authority certificates, on-chain mandate capacity, partial financing across lenders, binding quotes and disputes. It is standalone and not wired into `fund()`.
+- **ENSIP-25/26 records** on all 5 agent names.
+- **Blocky402 x402 facilitator fallback.**
+- **Dashboard:** new Modules page and an ENSIP column on the agents page.
+- **Public repo:** https://github.com/Stella112/accepted.
+- **Deployed to the VPS.**
+
+Verified (with evidence): docs/TRUTH.md P15 rows. Forge 96/96 (21 new), vitest 45/45, typecheck clean, build OK, live site serves the new build, /api/ens shows 5/5 ENSIP-25 verified, unpaid /verify returns 402.
+
+Failed / blocked:
+- Over-capacity rejection is shown in a Foundry test only.
+- External revenue is still NOT DONE (needs a real outside payer).
+- SaucerSwap is dropped (no pool).
+- The first deploy attempt hit an SSH connection reset; the site was unaffected and the retry succeeded.
+
+Hours left to deadline: ~2.6

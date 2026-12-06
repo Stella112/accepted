@@ -1,0 +1,127 @@
+{
+  "address": "0x8a598286ef742990f2ffb75bffdc31667a033a32",
+  "deployTx": "0xafb55a96b78aade8fa08fc9ec29d198b87c15ac5f374f69c9aa815e364e02e1e",
+  "verifier": "0x7C51250F246705dF49d8dABd6ad142cD2F891FEe",
+  "runs": [
+    {
+      "at": "2026-12-06T13:51:33.793Z",
+      "obligationId": "0x3c9f26cf108736552cae69082ebfb1f265ad191ca35ca03b5049f2bad101a71d",
+      "invoiceNumber": "INV-EXT-MXBWBZMM",
+      "steps": [
+        {
+          "step": "X1 certificate for acme-buyer (Sepolia ENS mandate + finalized block, signed by verifier)",
+          "result": "OK",
+          "tx": "0xc24e26bd6797ed3e552dc130d33cc78e8da29a9de25364127313173927c7dda1",
+          "detail": "ens:accepted-demo.eth#accepted.mandate.acme-buyer; Sepolia block 12282553 0x79ef0b42494b0601418d8110a97e13d30dc1d971ddd1aacfb55a498fe1d640bd; capacity 30,000 tUSD"
+        },
+        {
+          "step": "X1 certificate for sunrise-supplier (payout from ENS accepted.payout)",
+          "result": "OK",
+          "tx": "0x8315d379b97cc8c4d4826acb92e1225821c38c02e0363ee1396450284d38e440",
+          "detail": "ens:accepted-demo.eth#accepted.payout = 0x401ec8E2FcdDE1E0d06688a6232c7bf02Bf965cF"
+        },
+        {
+          "step": "X1 replayed certificate",
+          "result": "REVERTED (expected)",
+          "tx": "0x1553a11b222a62cb5189847d6c2782a1cdd0ec0dc065bb9b1951ae700f0317bd",
+          "detail": "NonceUsed()"
+        },
+        {
+          "step": "X2 buyer agent reserves mandate capacity for the 1,000 tUSD obligation",
+          "result": "OK",
+          "tx": "0x2cb0772250fec6493d8cd645dce96066dcea3e9676b614b9bb5a86b99c0306ce",
+          "detail": "committed 0 -> 1000 of 30000 tUSD"
+        },
+        {
+          "step": "X2 second reservation of the same obligation",
+          "result": "REVERTED (expected)",
+          "tx": "0x9ca3083609a22cc82a0ed69d2241f489d688082f74028b85c30cefc3259f3a62",
+          "detail": "AlreadyReserved()"
+        },
+        {
+          "step": "X4 lender A (underwriter) binding quote: 600 face for 582 advance, escrowed",
+          "result": "OK",
+          "tx": "0x1649ff49ebea6f45894120576629ff85e38507497fe9604de200601fed3a6513"
+        },
+        {
+          "step": "X4 lender B (competing lender) binding quote: 300 face for 291 advance, escrowed",
+          "result": "OK",
+          "tx": "0x1dd408a4b1b6d4f549926bb5f0f908c9605a8a55886503e885b87a919ab47a48"
+        },
+        {
+          "step": "X3 supplier accepts A: 582 tUSD paid to supplier payout",
+          "result": "OK",
+          "tx": "0x01ae41ecb96d1df4d8aaf5fa7b5a4987b45b520d48d538bc99501051e8afe297"
+        },
+        {
+          "step": "X3 supplier accepts B: 291 tUSD paid to supplier payout",
+          "result": "OK",
+          "tx": "0xb991b55527ea30f08022b74464eab7b1d1dbedfed8b58c27a0db6052e8eea5b2",
+          "detail": "assigned 900 of 1,000; remaining 100"
+        },
+        {
+          "step": "X3 lender C tries to buy 500 face (only 100 left)",
+          "result": "REVERTED (expected)",
+          "tx": "0x8c4e4f11bbe8e5f3bcc20ae24ac86bb9609d5cddab8bc4fcc80c47f519c3f85d",
+          "detail": "FaceExceeded(requested 500 tUSD, available 100 tUSD)"
+        },
+        {
+          "step": "X4 lender C binding quote for the last 100 face, expiring in ~20 s",
+          "result": "OK",
+          "tx": "0x0d9cbb7af6d830076dd6cdc492894505e72d8d323a7643c8c43908ca9902b94f"
+        },
+        {
+          "step": "X4 supplier tries to accept C's quote after expiry",
+          "result": "REVERTED (expected)",
+          "tx": "0x8472a9898f8c3aa3d5148e749b44ef00995ccf08d9916fc03e944351fa271a0f",
+          "detail": "QuoteExpiredErr()"
+        },
+        {
+          "step": "X4 expired quote: 97 tUSD escrow returned to lender C, face released",
+          "result": "OK",
+          "tx": "0x0fb71fc094f886337829d802aa98e0f57687714892e8ac19085c7ec2730390d6"
+        },
+        {
+          "step": "X5 buyer opens a dispute (obligation frozen)",
+          "result": "OK",
+          "tx": "0x6f38ad8d499de4d3bb4b44202df868db8461f6ebe0ec83c5bedf54b296172209"
+        },
+        {
+          "step": "X5 settlement attempted while frozen",
+          "result": "REVERTED (expected)",
+          "tx": "0x1d0c3f0e04f77f8217b72ab11f69364196c53436fb10fffbe257cd6c64ddb577",
+          "detail": "Frozen()"
+        },
+        {
+          "step": "X5 buyer votes CANCEL although lenders hold assignments",
+          "result": "REVERTED (expected)",
+          "tx": "0x5c7b4657d065ad376da8255cbd44f5a5363530d68c618fa6117032c52c671746",
+          "detail": "CannotCancelAssigned()"
+        },
+        {
+          "step": "X5 buyer votes RESUME",
+          "result": "OK",
+          "tx": "0x34831302e02682d0bba76c11b9b7f0b7965a787bee71f10138ff2a7615e9b4a9"
+        },
+        {
+          "step": "X5 supplier votes RESUME (both agree: unfrozen)",
+          "result": "OK",
+          "tx": "0x8b5426f6d7c3081b13ebfb073efdd7b5e336abbaf32d8d35b96a1a7e00fb8d2e",
+          "detail": "frozen=false"
+        },
+        {
+          "step": "Settlement: buyer pays A 600 and B 300 face; capacity released",
+          "result": "OK",
+          "tx": "0xba408e932ebabb16c723b7da6784029190c8124203fd503e8294c057c1024fd0",
+          "detail": "committed now 0 tUSD"
+        },
+        {
+          "step": "X1 admin revokes acme-buyer mandate versions below 2",
+          "result": "OK",
+          "tx": "0x068314c49eecaceb7cdcea7a027b1cb849778bd09927ec440bbaa9a047a59923",
+          "detail": "isAuthorized(buyer agent) = false"
+        }
+      ]
+    }
+  ]
+}

@@ -10,7 +10,7 @@ Deadline: **Sunday 2026-12-06 18:00 Lagos (17:00 UTC)**. Plan to submit by 16:00
 | Hedera Most Profitable | Paid for work, and pays at least one of its own inputs | x402 `/verify` revenue (ledger seq 5) and x402 risk-data cost (ledger seq 6) | DONE |
 | Hedera Most Profitable | Revenue from non-builder counterparties | All counterparties are builder-owned and tagged so; README lists them | **NOT DONE**: needs an external payer (Maris to recruit) |
 | Hedera Most Profitable | Revenue and cost ledger on HashScan | HCS topic `0.0.11745253` (signed LEDGER_* rows) | DONE |
-| Hedera Most Profitable | Public repo; README (setup, architecture, economic model); demo ≤ 5 min | README.md, docs/ARCHITECTURE.md, docs/ECONOMICS.md, docs/DEMO_SCRIPT.md | DONE (docs). **Repo not yet public; video not recorded** |
+| Hedera Most Profitable | Public repo; README (setup, architecture, economic model); demo ≤ 5 min | README.md, docs/ARCHITECTURE.md, docs/ECONOMICS.md, docs/DEMO_SCRIPT.md | DONE (docs). Repo public: https://github.com/Stella112/accepted. **Video not recorded** |
 | Hedera Smartest DeFi | Decides and executes a DeFi action | Funding advances + HIP-1215 collections on testnet, each tied to a memo seq on HCS (T1, T3, T4, T5, T9) | DONE |
 | Hedera Smartest DeFi | README explains how it decides | README "How the agent decides"; docs/ARCHITECTURE.md with real sample memos (rejection, counter-offer) | DONE |
 | Hedera Smartest DeFi | Extras | Live mirror data; PolicyGuard; HCS audit trail; underwriter + Challenger + competing lender; x402 for data; ERC-8004 agents 411-415 on Hedera testnet (config/erc8004.hedera.json) | DONE |
@@ -31,7 +31,7 @@ Deadline: **Sunday 2026-12-06 18:00 Lagos (17:00 UTC)**. Plan to submit by 16:00
 
 ## Before submitting (Maris)
 
-- [ ] Make the GitHub repo public, and check that `.env` is **not** in history (`git log --all -- .env` should be empty).
+- [x] Make the GitHub repo public (https://github.com/Stella112/accepted); `.env` is not in history (checked 2026-12-06: only `.env.example`).
 - [ ] Record the 5-minute video using docs/DEMO_SCRIPT.md.
 - [ ] Optional: recruit one external payer for `/verify`, which turns the external-revenue row to DONE.
 - [ ] Submit the Bloxchain feedback form.

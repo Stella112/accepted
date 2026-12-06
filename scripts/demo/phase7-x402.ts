@@ -27,7 +27,7 @@ if (!id) id = (await readTopic(readTopics().funding)).filter((m) => m.envelope?.
 
 const ledgerRows: string[] = [];
 const verifySrv = await startPaidServer(8402, [verifyRoute(underwriterId, 10_000_000n)], async (s: Settlement) => {
-  const p = await recordLedger(uwWallet.account, { kind: "REVENUE", source: "x402:verify", amount: s.amountTinybars, asset: "HBAR(tinybar)", counterparty: s.payer ?? lenderId, counterpartyTag: "builder-owned", tx: s.transaction, ref: { path: s.path } });
+  const p = await recordLedger(uwWallet.account, { kind: "REVENUE", source: "x402:verify", amount: s.amountTinybars, asset: "HBAR(tinybar)", counterparty: s.payer ?? lenderId, counterpartyTag: "builder-owned", tx: s.transaction, ref: { path: s.path, facilitator: s.facilitator } });
   ledgerRows.push(p.mirrorUrl);
 });
 const dataSrv = await startPaidServer(8403, [riskDataRoute(dataServiceId, 5_000_000n)], () => {});

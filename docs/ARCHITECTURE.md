@@ -101,3 +101,10 @@ Each candidate invoice goes through this loop (`agents/underwriter/index.ts`):
 - **Complete:** `fund()` is one EVM transaction. If anything fails (the guard, the pledge, the transfer, or creating the schedule), the whole transaction reverts.
 - **Not complete:** an HCS message is a separate Hedera transaction from the contract call. The memo is published before funding and the funding transaction references it, but if `fund()` reverts after the memo is published, the memo stays on HCS. That case is recorded as `FUNDING_REVERTED`.
 - **Not complete:** the Sepolia side (ENS and Bloxchain) and the Hedera side are not atomic with each other. The underwriter re-reads ENS before every decision.
+
+## ObligationExtensions (standalone module)
+
+`contracts/hedera/ObligationExtensions.sol` at `0x8a598286ef742990f2ffb75bffdc31667a033a32` (Hedera testnet). It covers authorization certificates (X1), mandate capacity (X2), partial assignment (X3), binding quotes (X4) and disputes (X5). It reads `ObligationRegistry.getObligation`, `orgs` and `pledged`. It is not called by FundingPool or Collection. Wiring it in would mean `fund()` taking an assignment instead of a whole-bill pledge and Collection paying assignees; that is future work. Evidence: README "Obligation modules", `config/extensions.hedera.json`.
+
+Logical modules vs deployed contracts: registry → ObligationRegistry; authority + mandate → ObligationExtensions (X1, X2) and PolicyGuard (agent limit, owner threshold); vault → FundingPool + PolicyGuard; settlement → Collection (single lender) and ObligationExtensions.settle (multiple assignees); scheduler → Collection (HIP-1215); governance → Bloxchain account on Sepolia.
+

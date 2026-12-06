@@ -9,7 +9,7 @@ export type EnsSnap = {
   payout: { value: string | null; source: string };
   mandates: { org: string; source: string; raw: string | null; parsed?: { spendCap: string; vendors: string[]; categories: string[]; expiry: string } }[];
   sla: { provider: string; source: string; raw: string | null; parsed?: { monthlyFee: string; targetBps: number; tiers: { belowBps: number; creditBps: number }[] } }[];
-  agents: { role: string; name: string; configuredAddress: string; records: Record<string, string | null> }[];
+  agents: { role: string; name: string; configuredAddress: string; records: Record<string, string | null>; ensip25?: { key: string; agentId: string; registry: string; verified: boolean } }[];
 };
 export const ensApp = (n: string) => `https://sepolia.app.ens.domains/${n}`;
 const ext = { target: "_blank", rel: "noreferrer" } as const;

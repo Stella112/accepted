@@ -20,9 +20,9 @@ Accepted makes **the buyer's signed acceptance** the trust anchor, makes the age
 > Nothing here is presented as fact unless it is VERIFIED in [docs/TRUTH.md](docs/TRUTH.md) with a tx hash or command output. Everything simulated is labelled; see "Real vs simulated" below.
 
 
-**Try it live:** https://accepted.38-49-209-149.sslip.io
+**Try it live:** https://accepted.38-49-209-149.sslip.io · **Repo:** https://github.com/Stella112/accepted
 - **Submit your own invoice** (or a preset: clean, inflated vs PO, urgent, prompt injection, big invoice) and watch the real agents handle it on Hedera testnet. All parties are builder-run demo agents; you set the terms.
-- **Limits:** 3 runs per visitor per hour, 25 per day, face value up to 30,000 tUSD, and runs stop automatically if the agent's HBAR runs low.
+- **Limits:** face value up to 30,000 tUSD, one run at a time, and runs stop automatically if the agent's HBAR runs low (per-visitor and daily caps exist but are off by default).
 - **Pay for verification:** `GET https://accepted.38-49-209-149.sslip.io/verify/<obligationId>` is paid over x402 on Hedera testnet (0.1 HBAR to the underwriter). Every payment is a signed ledger row on HCS, tagged `external` unless the payer is a builder account.
 
 ## Why two chains
@@ -152,6 +152,32 @@ Timing:
   - The payout change now also has a time-locked path: the agent may only request it, and only the owner can approve it after the 1-day lock, or cancel it.
   - Live run: request [0x4327f00e…](https://sepolia.etherscan.io/tx/0x4327f00ebda7523e0f95cb932cf9bfc57a2d11b86c070540e118422bdb540a4e) is pending (txId 20). The agent's approval reverted with `NoPermission` ([tx](https://sepolia.etherscan.io/tx/0xe37eac3b223b2762ddd7d197ba738255932ce3d6cb81ffa263f34ff3a7dce3f8)), and the owner's early approval is rejected with `BeforeReleaseTime`.
 
+## Obligation modules (standalone, deployed and tested; not wired into `fund()`)
+
+`contracts/hedera/ObligationExtensions.sol` at [0x8a598286ef742990f2ffb75bffdc31667a033a32](https://hashscan.io/testnet/contract/0x8a598286ef742990f2ffb75bffdc31667a033a32) on Hedera testnet adds five mechanisms. It reads obligations, org signers and payouts from the same ObligationRegistry, but **the v4 FundingPool/Collection path is unchanged and does not call it yet**. Tests: `forge test --match-contract ObligationExtensionsTest` (21 passing). Live run: `npx tsx scripts/demo/extensions.ts` on a real obligation (INV-EXT-MXBWBZMM, 1,000 tUSD, registered and EIP-712 accepted by the demo agents). Evidence is in `config/extensions.hedera.json` and on the dashboard's **Modules** page. Every key involved is builder-owned.
+
+| Mechanism | What the contract enforces | Live evidence |
+|---|---|---|
+| Cross-chain authority certificate | An EIP-712 certificate from ≥ threshold verifiers, bound to chain 296 and this contract, unexpired, one-time nonce, mandate version ≥ the org's minimum. The verifier read the ENS mandate, the ENS payout and a finalized Sepolia block. | accepted [0xc24e26bd…](https://hashscan.io/testnet/transaction/0xc24e26bd6797ed3e552dc130d33cc78e8da29a9de25364127313173927c7dda1); replay rejected [0x1553a11b…](https://hashscan.io/testnet/transaction/0x1553a11b222a62cb5189847d6c2782a1cdd0ec0dc065bb9b1951ae700f0317bd); revocation [0x068314c4…](https://hashscan.io/testnet/transaction/0x068314c49eecaceb7cdcea7a027b1cb849778bd09927ec440bbaa9a047a59923) |
+| Mandate capacity | The certified buyer agent reserves the amount; committed ≤ capacity; one reservation per obligation; released on settlement or cancellation | reserve [0x2cb07722…](https://hashscan.io/testnet/transaction/0x2cb0772250fec6493d8cd645dce96066dcea3e9676b614b9bb5a86b99c0306ce); double reservation rejected [0x9ca30836…](https://hashscan.io/testnet/transaction/0x9ca3083609a22cc82a0ed69d2241f489d688082f74028b85c30cefc3259f3a62); over-capacity: Foundry test only (the live cap is 30,000) |
+| Partial financing across lenders | assigned face + face held by open quotes ≤ bill amount; the advance is tracked separately from the face; a bill pledged in full in the v4 pool can't be assigned here | 600/582 to the underwriter [0x01ae41ec…](https://hashscan.io/testnet/transaction/0x01ae41ecb96d1df4d8aaf5fa7b5a4987b45b520d48d538bc99501051e8afe297), 300/291 to the competing lender [0xb991b555…](https://hashscan.io/testnet/transaction/0xb991b55527ea30f08022b74464eab7b1d1dbedfed8b58c27a0db6052e8eea5b2); a third lender's 500 rejected (100 left) [0x8c4e4f11…](https://hashscan.io/testnet/transaction/0x8c4e4f11bbe8e5f3bcc20ae24ac86bb9609d5cddab8bc4fcc80c47f519c3f85d) |
+| Binding quotes | The advance is escrowed in the contract and the face held until supplier acceptance or expiry; after expiry anyone returns the escrow | expired quote can't be accepted [0x8472a989…](https://hashscan.io/testnet/transaction/0x8472a9898f8c3aa3d5148e749b44ef00995ccf08d9916fc03e944351fa271a0f); escrow returned [0x0fb71fc0…](https://hashscan.io/testnet/transaction/0x0fb71fc094f886337829d802aa98e0f57687714892e8ac19085c7ec2730390d6) |
+| Disputes | Either party freezes; frozen blocks quotes and settlement; unfreezing needs both buyer and supplier signers on the same resolution; CANCEL is refused while lenders hold assignments | freeze [0x6f38ad8d…](https://hashscan.io/testnet/transaction/0x6f38ad8d499de4d3bb4b44202df868db8461f6ebe0ec83c5bedf54b296172209); settle while frozen rejected [0x1d0c3f0e…](https://hashscan.io/testnet/transaction/0x1d0c3f0e04f77f8217b72ab11f69364196c53436fb10fffbe257cd6c64ddb577); cancel rejected [0x5c7b4657…](https://hashscan.io/testnet/transaction/0x5c7b4657d065ad376da8255cbd44f5a5363530d68c618fa6117032c52c671746); both vote RESUME [0x8b5426f6…](https://hashscan.io/testnet/transaction/0x8b5426f6d7c3081b13ebfb073efdd7b5e336abbaf32d8d35b96a1a7e00fb8d2e); settlement pays each lender its face [0xba408e93…](https://hashscan.io/testnet/transaction/0xba408e932ebabb16c723b7da6784029190c8124203fd503e8294c057c1024fd0) |
+
+Limits: one builder-run verifier key (threshold 1), so this is attestation, not a cross-chain state proof; revocation reaches Hedera only when the admin sends it. The ENS mandate's per-bill `spendCap` is used as the org's total capacity in this module. Refund payments themselves are not built; CANCEL only voids the bill and releases capacity.
+
+## ENS agent records under draft ENSIP-25 / ENSIP-26
+
+Every agent subname (`underwriter`, `challenger`, `buyer`, `seller`, `lender2`.accepted-demo.eth) now also carries:
+- `agent-registration[0x00010000020128148004a818bfb912233c491871b3d84c89a494bd9e][<agentId>] = "1"` (ENSIP-25). This is the ERC-7930 address of the ERC-8004 registry on Hedera testnet (chain 296) and each agent's ERC-8004 ID (411–415). The encoder reproduces the ENSIP-25 mainnet example byte for byte.
+- `agent-context` (JSON: role, capabilities, ERC-8004 link, endpoints) and `agent-endpoint[web]` (ENSIP-26).
+
+Written by `scripts/deploy/ensip-records.ts`, which reads every record back and checks the ENSIP-25 verification (5/5 PASS). `GET /api/ens` re-checks it live, and the dashboard shows it on **My agents**. Both ENSIPs are **drafts**, and ENSIP-28 / ENSIP-31 are not used.
+
+## x402 facilitators
+
+`agents/lib/x402.ts` tries the facilitators in order: `X402_FACILITATOR_URL` if set, then https://x402.org/facilitator, then Blocky402's testnet facilitator (https://api.testnet.blocky402.com). It uses the first whose `/supported` lists `exact` on `hedera:testnet`. Each ledger row records which facilitator settled it. A live run forced through Blocky402 settled both payments (fee payer `0.0.7162784`): `/verify` revenue `0.0.7162784@1796565522.749500673` and risk-data cost `0.0.7162784@1796565531.273227581`, both SUCCESS on the mirror node (ledger seq 52 and 53, builder-owned counterparties).
+
 ## Real vs simulated
 
 | Real (public testnet records) | Simulated, seeded or builder-owned |
@@ -160,7 +186,7 @@ Timing:
 | Signed HCS evidence (each message carries the agent's EVM signature) | tUSD is a builder-minted test token; buyer escrow is builder-funded |
 | ENS records and subnames on Sepolia (ENSv2 beta) | Every agent account, both pools, the data service and the HCS fee payer are builder-owned |
 | Bloxchain rejections and approvals on Sepolia | Organisation IDs are issued by a trusted admin (the builder); "cloudco" (SLA provider) is demo data signed with the builder's buyer-agent key |
-| x402 HBAR payments settled by the public facilitator | The "compromised agent" in T6 and T8 is simulated (`forceAct`, labelled in memos) |
+| x402 HBAR payments settled by the public facilitators (x402.org, Blocky402) | The "compromised agent" in T6 and T8 is simulated (`forceAct`, labelled in memos) |
 | LLM decision memos (`producer: "llm"`) | `--mock-llm` replays recorded answers (`producer: "mock-llm-replay"`) |
 
 ## Known limits
@@ -169,15 +195,15 @@ Timing:
 - **Cross-chain:** the link between chains is by signed messages and hashes. ENS and Hedera state are not updated atomically together; the agent re-reads ENS before every decision.
 - **The buyer's signature is only as truthful as the buyer.** Acceptance proves the buyer agreed, not that the goods exist.
 - **Pool and escrow:** the pool is agent-funded with fixed maturities, and buyer escrow is pre-funded by the builder.
-- **External services:** `/verify` and the data service run on localhost. The agent's ENS endpoint record says so.
+- **External services:** `/verify` is public at https://accepted.38-49-209-149.sslip.io/verify/<obligationId> (x402). The risk-data service runs only inside the demo scripts.
 - **Not done:**
   - **SaucerSwap top-up.** tUSD is our own Solidity ERC-20, not an HTS token, so no SaucerSwap pool exists for it. HBAR top-ups are plain transfers.
   - **Time-lock approval.** The time-locked request is live and pending; it is released only on 2026-12-06 21:32 UTC, after the deadline, so the owner's approval of it is not shown.
   - **Mainnet** (out of scope).
-  - **A public `/verify` endpoint.**
+  - **Contract layout.** Seven logical modules (registry, authority, mandate, vault, settlement, scheduler, governance) are implemented in five deployed contracts: ObligationRegistry, PolicyGuard, FundingPool, Collection and ObligationExtensions. The Bloxchain account covers governance on Sepolia.
 - **Payout record writers:** besides the Bloxchain account, the ENS name admin (the builder) can also write `accepted.payout`.
 - **Related-party list:** earned authority excludes related parties using a list in `config/authority.json`, written by the builder.
-- **No external revenue yet.** All ledger counterparties are builder-owned.
+- **No external revenue yet.** All ledger counterparties are builder-owned. The verify endpoint is public and tags any non-builder payer `external`, but no outside payment has arrived, so none is claimed.
 - **Reflection:** the first catch-up reflection pass started every update from PD 100 bps (all 100→90). Reflect now compounds from the latest reflection.
 - **HCS atomicity:** HCS messages are separate transactions from contract calls, so a reverted funding still leaves its memo on HCS, recorded as `FUNDING_REVERTED`.
 

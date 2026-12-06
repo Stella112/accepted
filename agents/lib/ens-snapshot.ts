@@ -7,7 +7,8 @@ import { addEnsContracts } from "@ensdomains/ensjs";
 import { sepoliaTransport } from "../../scripts/phase0/env.js";
 import { ENS_NAME, PAYOUT_KEY, mandateKey } from "./ens.js";
 import { slaKey } from "./sla.js";
-import { AGENTS, agentName } from "./identity.js";
+import { AGENTS, agentName, ensip25Key } from "./identity.js";
+import erc8004 from "../../config/erc8004.hedera.json" with { type: "json" };
 import ens from "../../config/ens.sepolia.json" with { type: "json" };
 
 const c = createPublicClient({ chain: addEnsContracts(sepolia), transport: sepoliaTransport() });
@@ -20,7 +21,7 @@ export type EnsSnapshot = {
   payout: { value: string | null; source: string };
   mandates: { org: string; source: string; raw: string | null; parsed?: unknown }[];
   sla: { provider: string; source: string; raw: string | null; parsed?: unknown }[];
-  agents: { role: string; name: string; configuredAddress: string; records: Record<string, string | null> }[];
+  agents: { role: string; name: string; configuredAddress: string; records: Record<string, string | null>; ensip25?: { key: string; agentId: string; registry: string; verified: boolean } }[];
 };
 
 let cache: { at: number; v: EnsSnapshot } | undefined;
@@ -33,8 +34,14 @@ export async function ensSnapshot(): Promise<EnsSnapshot> {
     Promise.all(["cloudco"].map(async (p) => { const raw = await text(ENS_NAME, slaKey(p)); return { provider: p, source: `ens:${ENS_NAME}#${slaKey(p)}`, raw, parsed: parse(raw) }; })),
     Promise.all(AGENTS.map(async (a) => {
       const n = agentName(a.role);
-      const vals = await Promise.all(AGENT_KEYS.map((k) => text(n, k)));
-      return { role: a.role, name: n, configuredAddress: a.address, records: Object.fromEntries(AGENT_KEYS.map((k, i) => [k, vals[i]])) };
+      const agentId = (erc8004.agents as Record<string, { agentId: string }>)[a.role]?.agentId;
+      const regKey = agentId ? ensip25Key(erc8004.registry, erc8004.chainId, agentId) : undefined;
+      const keys = [...AGENT_KEYS, "agent-context", "agent-endpoint[web]", ...(regKey ? [regKey] : [])];
+      const vals = await Promise.all(keys.map((k) => text(n, k)));
+      const records = Object.fromEntries(keys.map((k, i) => [k, vals[i]]));
+      // ENSIP-25 verification: the agent-registration record for (registry, agentId) must be non-empty.
+      const ensip25 = regKey ? { key: regKey, agentId: agentId!, registry: erc8004.agentRegistry, verified: !!records[regKey] } : undefined;
+      return { role: a.role, name: n, configuredAddress: a.address, records, ensip25 };
     })),
   ]);
   const v: EnsSnapshot = {

@@ -110,7 +110,7 @@ createServer(async (req, res) => {
 const uw = wallet("AGENT_PK_UNDERWRITER");
 await startPaidServer(VERIFY_PORT, [verifyRoute(uwId, 10_000_000n)], async (s: Settlement) => {
   const tag = s.payer && !builderIds.has(s.payer) ? "external" : "builder-owned";
-  const p = await recordLedger(uw.account, { kind: "REVENUE", source: "x402:verify", amount: s.amountTinybars, asset: "HBAR(tinybar)", counterparty: s.payer ?? "unknown", counterpartyTag: tag, tx: s.transaction, ref: { path: s.path } });
+  const p = await recordLedger(uw.account, { kind: "REVENUE", source: "x402:verify", amount: s.amountTinybars, asset: "HBAR(tinybar)", counterparty: s.payer ?? "unknown", counterpartyTag: tag, tx: s.transaction, ref: { path: s.path, facilitator: s.facilitator } });
   console.log(`[x402] /verify paid by ${s.payer} (${tag}) tx ${s.transaction} -> ledger seq ${p.seq}`);
 });
 console.log(`[x402] verify on 127.0.0.1:${VERIFY_PORT}; builder accounts: ${[...builderIds].join(", ")}`);

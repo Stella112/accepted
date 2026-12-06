@@ -6,7 +6,7 @@ import type { Hex } from "viem";
 import { TryIt } from "./try.tsx";
 import { Landing } from "./landing.tsx";
 import { CreateObligation, EnsName, MandateCard, Resolved, useEns } from "./roles.tsx";
-import { readExposure, cfg, collectionStatus, hashscanContract, hashscanTopic, hashscanTx, mirrorMsg, readAll, readPool, topics, tusd, type Entry, type PoolState } from "./data.ts";
+import { extensions, readExtensions, type ExtState, readExposure, cfg, collectionStatus, hashscanContract, hashscanTopic, hashscanTx, mirrorMsg, readAll, readPool, topics, tusd, type Entry, type PoolState } from "./data.ts";
 import erc8004 from "../../config/erc8004.hedera.json";
 import blox from "../../config/bloxchain.sepolia.json";
 import ens from "../../config/ens.sepolia.json";
@@ -57,7 +57,7 @@ th{font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;le
 .life b{display:block;font-size:14px} .life .opt{background:#fbfaf7;border-style:dashed}
 details{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin:6px 0} details summary{cursor:pointer;font-size:14px}
 pre{white-space:pre-wrap;word-break:break-word;font-size:12.5px;background:#f6f4ef;padding:10px;border-radius:6px;margin:8px 0}
-.tl{list-style:none;padding:0;margin:8px 0;border-left:2px solid var(--line)} .tl li{padding:3px 0 3px 14px;position:relative;font-size:13.5px} .tl li:before{content:"";position:absolute;left:-5px;top:11px;width:8px;height:8px;border-radius:50%;background:var(--green2)}
+.tl{list-style:none;padding:0;margin:8px 0;border-left:2px solid var(--line)} .tl li{padding:3px 0 3px 14px;position:relative;font-size:13.5px;overflow-wrap:anywhere} .tl li:before{content:"";position:absolute;left:-5px;top:11px;width:8px;height:8px;border-radius:50%;background:var(--green2)}
 .lab{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
 .presets{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .form{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 14px;margin:10px 0}
@@ -94,7 +94,7 @@ const ACTION: Record<string, { t: string; k: "ok" | "bad" | "mid" }> = {
 const act = (a?: string) => ACTION[a ?? ""] ?? { t: a ?? "—", k: "grey" as const };
 const paidBack = (s?: string) => (!s ? undefined : s.startsWith("collected") ? "Paid back" : s.startsWith("armed") ? "Waiting for due date" : s.startsWith("not armed") ? "Not scheduled" : s);
 
-const ROUTES = [["overview", "Workspace"], ["owed", "Owed to me"], ["owe", "I owe"], ["financing", "Finance"], ["recover", "Recover"], ["agents", "My agents"], ["governance", "Governance"], ["obligations", "Obligations"], ["explorer", "Proof"], ["lab", "Live Lab (tests)"]] as const;
+const ROUTES = [["overview", "Workspace"], ["owed", "Owed to me"], ["owe", "I owe"], ["financing", "Finance"], ["recover", "Recover"], ["agents", "My agents"], ["governance", "Governance"], ["obligations", "Obligations"], ["modules", "Modules"], ["explorer", "Proof"], ["lab", "Live Lab (tests)"]] as const;
 const NAV = ROUTES.length;
 // ENS names of the demo's registered agents (resolved live on the Agents page; used here to label who did each step).
 const ENS_OF: Record<string, string> = { seller: "seller.accepted-demo.eth", buyer: "buyer.accepted-demo.eth", underwriter: "underwriter.accepted-demo.eth", challenger: "challenger.accepted-demo.eth", "competing-lender": "lender2.accepted-demo.eth" };
@@ -132,6 +132,8 @@ function App() {
   const [open, setOpen] = useState<string>();
   const { ens: ensSnap, err: ensErr } = useEns();
   const [expo, setExpo] = useState<Record<string, bigint>>();
+  const [ext2, setExt2] = useState<ExtState>();
+  useEffect(() => { readExtensions().then(setExt2).catch(() => undefined); }, []);
   useEffect(() => { readExposure(["acme-buyer", "globex", "cloudco"]).then(setExpo).catch(() => undefined); }, []);
   const load = () => {
     setErr(undefined);
@@ -451,7 +453,7 @@ function App() {
         {["acme-buyer", "globex", "cloudco"].map((g) => <div className="metric" key={g}><div className="k">{g}</div><div className="v">{expo ? tusd(expo[g]) : "…"}</div><div className="s">of {pool ? tusd(pool.groupCap) : "…"} tUSD cap outstanding</div></div>)}
       </div>
       <h3>Two lenders compete</h3>
-      <p className="sub">A second, independent AI lender also offers to pay bills early. Only one can pay for each bill: if both try, the blockchain rejects the second.</p>
+      <p className="sub">A second, independent AI lender also offers to pay bills early. Only one can pay for each bill: if both try, the blockchain rejects the second. Splitting one bill across several lenders, binding quotes that hold capital, on-chain mandate capacity and disputes are on <a href="#/app/modules">Modules</a>; they're deployed and tested, but not yet part of this flow.</p>
       <div className="stat3">
         <div className="card"><h4>Our AI lender</h4><p>{pool ? `${tusd(pool.cash)} tUSD ready` : "…"}</p></div>
         <div className="card"><h4>Competing lender</h4><p>{pool2 ? `${tusd(pool2.cash)} tUSD ready` : "…"}</p></div>
@@ -476,12 +478,16 @@ function App() {
       <Explain>You own an organisation name on ENS. Each of your agents has its own subname with public records saying what it does, which account it uses and how to reach it. Your rules (mandates) and your payout account live in ENS too, and sensitive changes need <b>your</b> signature through a Bloxchain account. Everything below is resolved live.</Explain>
       <OrgCard />
       <h3>Your agents' public ENS records <span className="muted">· live</span></h3>
-      <div className="tbl"><table><thead><tr><th>ENS name</th><th>Role</th><th>Account (from ENS)</th><th>Can do</th><th>Endpoint</th></tr></thead><tbody>
+      <div className="tbl"><table><thead><tr><th>ENS name</th><th>Role</th><th>Account (from ENS)</th><th>Can do</th><th>Endpoint</th><th>ERC-8004 link (ENSIP-25)</th></tr></thead><tbody>
         {(ensSnap?.agents ?? []).map((a) => {
           const evm = a.records["accepted.evm"];
-          return <tr key={a.name}><td><EnsName n={a.name} /></td><td>{a.records["accepted.role"] ?? a.role}</td><td>{evm ? <a href={`https://hashscan.io/testnet/account/${evm}`} {...ext}>{short(evm)}</a> : "—"}{evm && evm.toLowerCase() !== a.configuredAddress.toLowerCase() ? <Tag t="differs from config" kind="bad" /> : null}</td><td className="muted">{(a.records["accepted.capabilities"] ?? "").split(",").join(" · ")}</td><td className="muted">{a.records["accepted.endpoint"] ?? "—"}</td></tr>;
+          return <tr key={a.name}><td><EnsName n={a.name} /></td><td>{a.records["accepted.role"] ?? a.role}</td><td>{evm ? <a href={`https://hashscan.io/testnet/account/${evm}`} {...ext}>{short(evm)}</a> : "—"}{evm && evm.toLowerCase() !== a.configuredAddress.toLowerCase() ? <Tag t="differs from config" kind="bad" /> : null}</td><td className="muted">{(a.records["accepted.capabilities"] ?? "").split(",").join(" · ")}</td><td className="muted">{a.records["accepted.endpoint"] ?? "—"}</td><td>{a.ensip25 ? (a.ensip25.verified ? <Tag t={`verified · agent #${a.ensip25.agentId}`} kind="ok" /> : <Tag t="record missing" kind="bad" />) : "—"}</td></tr>;
         })}
       </tbody></table></div>
+      <details className="tech"><summary>Agent records under the draft ENSIP-25 / ENSIP-26 standards (resolved live)</summary>
+        <p className="muted">ENSIP-25: each name carries <code>agent-registration[&lt;ERC-7930 address of the Hedera-testnet ERC-8004 registry&gt;][&lt;agentId&gt;] = "1"</code>, so a client holding the registry entry can confirm the ENS name claims it. ENSIP-26: <code>agent-context</code> (JSON) and <code>agent-endpoint[web]</code>. Both ENSIPs are drafts; key names may change.</p>
+        {(ensSnap?.agents ?? []).map((a) => <div key={a.name} style={{ marginBottom: 8 }}><b className="ensn">{a.name}</b>{a.ensip25 && <div className="muted" style={{ wordBreak: "break-all" }}><code>{a.ensip25.key}</code> = {String(a.records[a.ensip25.key] ?? "∅")}</div>}<div className="muted">agent-endpoint[web] = {a.records["agent-endpoint[web]"] ?? "∅"}</div>{a.records["agent-context"] && <pre>{(() => { try { return JSON.stringify(JSON.parse(a.records["agent-context"]!), null, 1); } catch { return a.records["agent-context"]; } })()}</pre>}</div>)}
+      </details>
       {!ensSnap && <Resolved ens={ensSnap} err={ensErr} />}
       <h3>Who can do what</h3>
       <div className="tbl"><table><thead><tr><th>Action</th><th>Who can request it</th><th>Who approves</th><th>Enforced by</th></tr></thead><tbody>
@@ -584,6 +590,65 @@ function App() {
       </Explain>
       <TryIt onDone={load} />
       <Disclosure />
+    </section>
+  );
+
+  const run = extensions.runs?.at(-1);
+  const stepsFor = (p: string) => (run?.steps ?? []).filter((s) => s.step.startsWith(p));
+  const StepList = ({ p }: { p: string }) => (
+    <ul className="tl">{stepsFor(p).map((s, i) => <li key={i}>{s.result.startsWith("OK") ? <Tag t="done" kind="ok" /> : <Tag t="rejected on-chain" kind="bad" />} {s.step.replace(/^X\d /, "")}{s.detail ? <span className="muted"> · {s.detail}</span> : null}{s.tx && <> · <a href={hashscanTx(s.tx)} {...ext}>tx</a></>}</li>)}</ul>
+  );
+  const lenderName = (a: string) => ({ [ids.underwriter?.address.toLowerCase()]: "underwriter.accepted-demo.eth (AI lender)", [ids.lender2?.address.toLowerCase()]: "lender2.accepted-demo.eth (competing lender)" } as Record<string, string>)[a.toLowerCase()] ?? short(a);
+  if (route === "modules") body = (
+    <section>
+      <h2>Obligation modules</h2>
+      <Explain>Five mechanisms for lenders, buyers and suppliers that go beyond one-lender invoice financing. They live in one contract, <a href={hashscanContract(extensions.address)} {...ext}>ObligationExtensions</a> on Hedera testnet. It reads obligations, organisations and payout accounts from the same registry the main flow uses, and was exercised on a real obligation ({run?.invoiceNumber ?? "…"}, 1,000 tUSD, created and accepted by the demo agents). <b>Honest status:</b> deployed, unit-tested (21 Foundry tests) and run live; it is <b>not yet wired into</b> the main early-payment path shown on the Finance page. All keys are builder-owned.</Explain>
+      {!ext2 && <p className="muted">reading live contract state…</p>}
+      <div className="grid" style={{ gridTemplateColumns: "repeat(auto-fill,minmax(320px,1fr))" }}>
+        <div className="card layer e">
+          <h4>1 · Cross-chain authority certificates</h4>
+          <p>Hedera can't read Sepolia. A verifier reads the buyer's ENS mandate, the supplier's ENS payout and a finalized Sepolia block, then signs an EIP-712 certificate bound to this contract, chain 296, an expiry and a one-time nonce. A replay fails, and raising the minimum mandate version revokes older certificates at once.</p>
+          {ext2 && <dl className="kv">
+            <dt>acme-buyer agent</dt><dd><EnsName n={ENS_OF.buyer} /> · mandate v{ext2.authority.version} · {ext2.authorized ? <Tag t="authorized" kind="ok" /> : <Tag t={`revoked (minimum now v${ext2.minVersion})`} kind="bad" />}</dd>
+            <dt>Sepolia block attested</dt><dd><a href={`https://sepolia.etherscan.io/block/${ext2.authority.sourceBlockHash}`} {...ext}>{short(ext2.authority.sourceBlockHash)}</a></dd>
+            <dt>Supplier payout (from ENS)</dt><dd>{short(ext2.supplierAuthority.payout)}</dd>
+          </dl>}
+          <StepList p="X1" />
+          <p className="muted">Trust: one builder-run verifier key (threshold 1; the contract supports a k-of-n threshold). This is an attestation, not a state proof, and revocation reaches Hedera only when the admin sends it.</p>
+        </div>
+        <div className="card layer">
+          <h4>2 · Mandate capacity, reserved on-chain</h4>
+          <p>The certified buyer agent reserves the bill's amount against the org's capacity. Reservations add up, so two agents can't both spend the same allowance, and capacity comes back when the bill is settled or cancelled.</p>
+          {ext2 && <dl className="kv"><dt>acme-buyer capacity</dt><dd>{tusd(ext2.authority.capacity)} tUSD <span className="muted">(the ENS mandate's spendCap)</span></dd><dt>In use now</dt><dd>{tusd(ext2.committed)} tUSD · available {tusd(ext2.available)}</dd></dl>}
+          <StepList p="X2" />
+          <p className="muted">The over-capacity rejection (a 5,000 cap, 4,000 used, a 4,000 bill refused) is covered by a Foundry test; the live mandate cap is far above this bill.</p>
+        </div>
+        <div className="card layer">
+          <h4>3 · Partial financing across lenders</h4>
+          <p>Several lenders can each buy part of one receivable. The face value each one is owed is tracked separately from the cash it advanced, and the total can never exceed the bill.</p>
+          {ext2 && <>
+            <div className="tbl"><table><thead><tr><th>Lender</th><th>Owed at maturity</th><th>Advanced</th></tr></thead><tbody>
+              {ext2.assignments.map((a, i) => <tr key={i}><td>{lenderName(a.lender)}</td><td>{tusd(a.face)} tUSD</td><td>{tusd(a.advance)} tUSD</td></tr>)}
+              <tr><td className="muted">Unassigned</td><td>{tusd(ext2.remaining)} tUSD</td><td>—</td></tr>
+            </tbody></table></div>
+            <p className="muted">{ext2.settled ? "Settled: the buyer paid each lender its face in one transaction." : ext2.frozen ? "Frozen by a dispute." : "Open."}</p>
+          </>}
+          <StepList p="X3" />
+        </div>
+        <div className="card layer">
+          <h4>4 · Binding quotes that hold capital</h4>
+          <p>A binding quote locks the lender's advance in the contract and reserves its share of the bill until the supplier accepts or the quote expires. After expiry anyone can return the money to the lender.</p>
+          {ext2 && <p className="muted">{ext2.quotes.toString()} quotes recorded on-chain.</p>}
+          <StepList p="X4" />
+        </div>
+        <div className="card layer b">
+          <h4>5 · Disputes without an all-powerful arbiter</h4>
+          <p>Either party can freeze a bill, which blocks new quotes and settlement. It unfreezes only when buyer and supplier both sign the same resolution. A dispute can't wipe out a lender's existing claim: cancelling is refused while lenders hold assignments.</p>
+          <StepList p="X5" />
+          <StepList p="Settlement" />
+        </div>
+      </div>
+      <p className="muted">Contract <a href={hashscanContract(extensions.address)} {...ext}>{extensions.address}</a> · deploy <a href={hashscanTx(extensions.deployTx)} {...ext}>tx</a> · run {run ? new Date(run.at).toUTCString() : "—"} · re-run: <code>npx tsx scripts/demo/extensions.ts</code></p>
     </section>
   );
 

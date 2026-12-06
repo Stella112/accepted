@@ -11,7 +11,23 @@ import { ExactHederaScheme as ClientScheme } from "@x402/hedera/exact/client";
 import { createClientHederaSigner, PrivateKey } from "@x402/hedera";
 import { MIRROR } from "../../scripts/phase0/env.js";
 
-export const FACILITATOR_URL = process.env.X402_FACILITATOR_URL?.split("#")[0].trim() || "https://x402.org/facilitator";
+// Facilitators in order of preference (both advertise `exact` on hedera:testnet in GET /supported, checked 2026-12-06):
+// the official x402.org facilitator, then Blocky402's testnet facilitator. X402_FACILITATOR_URL, if set, is tried first.
+export const FACILITATORS = [process.env.X402_FACILITATOR_URL?.split("#")[0].trim(), "https://x402.org/facilitator", "https://api.testnet.blocky402.com"].filter((u): u is string => !!u);
+export const FACILITATOR_URL = FACILITATORS[0];
+/** First facilitator whose /supported lists the exact scheme on hedera:testnet (fallback if one is down). */
+export async function pickFacilitator(): Promise<string> {
+  for (const url of FACILITATORS) {
+    try {
+      const r = await fetch(`${url}/supported`, { signal: AbortSignal.timeout(10_000) });
+      const j = (await r.json()) as { kinds?: { scheme: string; network: string }[] };
+      if (r.ok && j.kinds?.some((k) => k.scheme === "exact" && k.network === NETWORK)) return url;
+      console.warn(`[x402] facilitator ${url} does not list exact/${NETWORK}; trying the next one`);
+    } catch (e) { console.warn(`[x402] facilitator ${url} unreachable (${(e as Error).message}); trying the next one`); }
+  }
+  throw new Error("no x402 facilitator supports hedera:testnet");
+}
+export let activeFacilitator = FACILITATOR_URL;
 export const NETWORK = "hedera:testnet";
 export const HBAR = "0.0.0"; // HBAR_ASSET_ID in @x402/hedera
 export const MAX_TINYBARS_PER_PAYMENT = 20_000_000n; // 0.2 HBAR: agents refuse to pay more per call
@@ -30,11 +46,13 @@ export type PaidRoute = {
   description: string;
   handler: (path: string) => Promise<{ status: number; body: unknown }>;
 };
-export type Settlement = { route: string; path: string; payer?: string; transaction: string; amountTinybars: string; payTo: string };
+export type Settlement = { route: string; path: string; payer?: string; transaction: string; amountTinybars: string; payTo: string; facilitator?: string };
 
 /** Start an HTTP server whose routes require an x402 payment, settled BEFORE the response is released. */
 export async function startPaidServer(port: number, routes: PaidRoute[], onSettled: (s: Settlement) => Promise<void> | void): Promise<Server> {
-  const rs = new x402ResourceServer(new HTTPFacilitatorClient({ url: FACILITATOR_URL })).register(NETWORK, new ServerScheme());
+  activeFacilitator = await pickFacilitator();
+  console.log(`[x402] facilitator: ${activeFacilitator}`);
+  const rs = new x402ResourceServer(new HTTPFacilitatorClient({ url: activeFacilitator })).register(NETWORK, new ServerScheme());
   const config = Object.fromEntries(
     routes.map((r) => [r.pattern, { accepts: { scheme: "exact", network: NETWORK, payTo: r.payTo, price: { asset: HBAR, amount: r.tinybars.toString() }, maxTimeoutSeconds: 180 }, description: r.description, mimeType: "application/json" }]),
   );
@@ -73,7 +91,7 @@ export async function startPaidServer(port: number, routes: PaidRoute[], onSettl
         res.end(JSON.stringify(settle.response.body ?? { error: settle.errorReason }));
         return;
       }
-      await onSettled({ route: route.pattern, path: url.pathname, payer: settle.payer, transaction: settle.transaction, amountTinybars: route.tinybars.toString(), payTo: route.payTo });
+      await onSettled({ route: route.pattern, path: url.pathname, payer: settle.payer, transaction: settle.transaction, amountTinybars: route.tinybars.toString(), payTo: route.payTo, facilitator: activeFacilitator });
       res.writeHead(out.status, { "content-type": "application/json", ...settle.headers });
       res.end(JSON.stringify(out.body));
     } catch (e) {
