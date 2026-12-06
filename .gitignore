@@ -16,3 +16,4 @@ contracts/broadcast/
 # misc
 *.log
 .DS_Store
+agents/recorded/web-*.json
