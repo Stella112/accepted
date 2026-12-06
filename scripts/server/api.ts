@@ -4,7 +4,7 @@
 //   GET  /api/status    -> queue length, jobs left today, underwriter runway
 //   GET  /verify/:id    -> x402-paid (0.1 HBAR to the underwriter); each payment is a signed LEDGER_REVENUE row on HCS,
 //                          tagged "external" unless the payer is one of the builder's accounts.
-// Abuse limits (testnet HBAR and LLM credit are finite): one job at a time, queue <= QUEUE_MAX, per-IP and per-day caps,
+// Limits: one job at a time, queue <= QUEUE_MAX; per-IP and per-day caps are OFF by default (set TRY_PER_IP_HOUR / TRY_PER_DAY to re-enable),
 // invoice face <= 30k tUSD, and the agent's own runway SHUTDOWN stops new jobs.
 // Run: npx tsx scripts/server/api.ts   (env: API_PORT=8410 VERIFY_PORT=8411 TRY_PER_IP_HOUR=3 TRY_PER_DAY=25)
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
@@ -21,7 +21,7 @@ import accounts from "../../config/accounts.sepolia.json" with { type: "json" };
 
 const envInt = (k: string, d: number) => Number((process.env[k] ?? "").split("#")[0].trim() || d);
 const API_PORT = envInt("API_PORT", 8410), VERIFY_PORT = envInt("VERIFY_PORT", 8411);
-const PER_IP_HOUR = envInt("TRY_PER_IP_HOUR", 3), PER_DAY = envInt("TRY_PER_DAY", 25), QUEUE_MAX = 5, LOG_MAX = 200;
+const PER_IP_HOUR = envInt("TRY_PER_IP_HOUR", 1_000_000), PER_DAY = envInt("TRY_PER_DAY", 1_000_000), QUEUE_MAX = 20, LOG_MAX = 200;
 
 type Job = { id: string; status: "queued" | "running" | "done" | "failed"; input: TryInput | SlaInput; log: string[]; result?: TryResult; error?: string; createdAt: number };
 const jobs = new Map<string, Job>();

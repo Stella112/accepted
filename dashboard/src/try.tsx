@@ -65,7 +65,7 @@ export function TryIt({ onDone }: { onDone: () => void }) {
           ? "The supplier agent posts the obligation to HCS, the buyer agent checks it against its ENS mandate and the purchase order and signs an EIP-712 acceptance, the LLM underwriter decides, the Challenger argues, the financial authority enforces, and financing plus a HIP-1215 settlement happen on-chain."
           : "The provider signs an uptime record; it is checked against the SLA terms read from ENS (cloudco). If uptime is below target the credit owed becomes an obligation, the customer accepts it, and Accepted Finance decides whether to advance it. At or above target, no credit is owed and the run stops."}
         {" "}All parties are demo agents run by the builder; you set the terms. Test token only (tUSD).
-        {st ? ` Runs left today: ${st.jobsLeftToday}; queue: ${st.queue}${st.running ? " (+1 running)" : ""}; agent runway: ${st.runway?.status ?? "?"} (${st.runway?.balanceHbar?.toFixed(1) ?? "?"} HBAR).` : ""}
+        {st ? ` ${st.running || st.queue ? `${st.queue + (st.running ? 1 : 0)} run(s) ahead of you.` : "No one else is running right now."} The AI lender has ${st.runway?.balanceHbar?.toFixed(1) ?? "?"} HBAR left for fees.` : ""}
       </p>
       {mode === "sla" ? (
         <div className="form">
