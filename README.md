@@ -27,9 +27,9 @@ Every step leaves evidence on Hedera Consensus Service: the invoice, the accepta
 
 ## What you'll see (screenshots of the live site)
 
-**Pick a role.** Supplier, buyer, financier, recovery and agent owner each get their own workspace.
+**A guided test on the start page.** Six steps for a judge: run it yourself, follow one bill, read the AI's reasoning, see a spoofed payout rejected, check ENS identities, verify on-chain. Role workspaces (supplier, buyer, recovery, modules) sit under the *By role* menu.
 
-![Role workspace](docs/screenshots/02-workspace.png)
+![Start page: test Accepted in six steps](docs/screenshots/02-workspace.png)
 
 **Every obligation is a timeline.** Each step names the ENS agent that acted, where the mandate was read, and links to the proof on HashScan.
 
@@ -53,10 +53,10 @@ Every step leaves evidence on Hedera Consensus Service: the invoice, the accepta
 
 ## Try it in 2 minutes
 
-Open **https://accepted.38-49-209-149.sslip.io** and click **Open the app**.
+Open **https://accepted.38-49-209-149.sslip.io** and click **Start the guided test**. The top bar is the same path: Start here · Try it live · Obligations · AI decisions · Payout guard · ENS agents · Proof.
 
 - **Just looking?** Go to *Obligations* and click any bill to read its story, then to *Finance* to read the AI memos (look for "second AI disagreed").
-- **Want to test it?** Go to *Live Lab (tests)* and submit your own invoice, or pick a preset: clean, inflated vs PO, urgent, prompt injection or a big invoice. The real agents handle it on Hedera testnet. All parties are builder-run demo agents; you set the terms. Face value is capped at 30,000 tUSD, and one run happens at a time. Runs stop automatically if the agent's HBAR runs low.
+- **Want to test it?** Go to *Try it live* and submit your own invoice, or pick a preset: clean, inflated vs PO, urgent, prompt injection or a big invoice. The real agents handle it on Hedera testnet. All parties are builder-run demo agents; you set the terms. Face value is capped at 30,000 tUSD, and one run happens at a time. Runs stop automatically if the agent's HBAR runs low.
 - **Want to pay the agent?** `GET https://accepted.38-49-209-149.sslip.io/verify/<obligationId>` is paid over x402 on Hedera testnet (0.1 HBAR to the underwriter). Every payment is a ledger row on HCS, tagged `external` unless the payer is a builder account.
 - **Want to run it yourself?** See [Quickstart](#quickstart).
 
