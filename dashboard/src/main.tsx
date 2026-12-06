@@ -4,6 +4,7 @@ import { StrictMode, useEffect, useMemo, useState, type ReactNode } from "react"
 import { createRoot } from "react-dom/client";
 import type { Hex } from "viem";
 import { TryIt } from "./try.tsx";
+import { Landing } from "./landing.tsx";
 import { cfg, collectionStatus, hashscanContract, hashscanTopic, hashscanTx, mirrorMsg, readAll, readPool, topics, tusd, type Entry, type PoolState } from "./data.ts";
 import erc8004 from "../../config/erc8004.hedera.json";
 import blox from "../../config/bloxchain.sepolia.json";
@@ -20,10 +21,10 @@ const ensApp = (n: string) => `https://sepolia.app.ens.domains/${n}`;
 const isSla = (inv: Record<string, any>) => String(inv.invoiceNumber ?? "").startsWith("CLAIM-"); // eslint-disable-line @typescript-eslint/no-explicit-any
 
 const css = `
-:root{--bg:#f7f5f0;--card:#fff;--ink:#1f2421;--muted:#6b6f69;--line:#e4e0d6;--green:#1d4d3a;--green2:#2c6b52;--soft:#eef2ec;--bad:#9b2c22;--badbg:#f8e9e6;--mid:#7a5200;--midbg:#f7efdc}
-*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 ui-sans-serif,-apple-system,"Segoe UI",Inter,system-ui,sans-serif}
+:root{--bg:#fafaf8;--card:#fff;--ink:#1a1a19;--muted:#6b6b64;--line:#e9e7e1;--green:#1d4d3a;--green2:#2c6b52;--soft:#eef2ec;--bad:#9b2c22;--badbg:#f8e9e6;--mid:#7a5200;--midbg:#f7efdc}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,ui-sans-serif,-apple-system,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 a{color:var(--green2);text-decoration:none} a:hover{text-decoration:underline}
-header.top{position:sticky;top:0;z-index:5;background:rgba(247,245,240,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+header.top{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
 .bar{max-width:1120px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:20px}
 .logo{font-weight:700;font-size:19px;letter-spacing:-.02em;color:var(--ink)} .logo span{color:var(--green2)}
 nav.links{display:flex;gap:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none} nav.links::-webkit-scrollbar{display:none}
@@ -34,8 +35,8 @@ main{max-width:1120px;margin:0 auto;padding:28px 20px 80px} @media(max-width:760
 h1{font-size:clamp(30px,5vw,46px);line-height:1.08;letter-spacing:-.03em;margin:8px 0 14px;font-weight:650}
 h2{font-size:22px;letter-spacing:-.01em;margin:0 0 6px;font-weight:620} h3{font-size:16px;margin:26px 0 8px;font-weight:620}
 .lead{font-size:17px;color:#3c403b;max-width:720px} .muted{color:var(--muted);font-size:13px} .sub{color:var(--muted);margin:0 0 18px;max-width:760px}
-.btn{display:inline-block;font:inherit;font-size:15px;padding:10px 18px;border-radius:8px;border:1px solid var(--green);background:var(--green);color:#fff;cursor:pointer}
-.btn.ghost{background:transparent;color:var(--green)} .btn:disabled{opacity:.5;cursor:default} .btn:hover{text-decoration:none}
+.btn{display:inline-block;font:inherit;font-size:14.5px;padding:10px 18px;border-radius:999px;border:1px solid #1a1a19;background:#1a1a19;color:#fff;cursor:pointer}
+.btn.ghost{background:#fff;color:#1a1a19;border-color:var(--line)} .btn:disabled{opacity:.5;cursor:default} .btn:hover{text-decoration:none}
 button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid var(--line);background:#fff;border-radius:7px;cursor:pointer;color:var(--ink)} button:disabled{opacity:.5;cursor:default}
 button.primary{background:var(--green);border-color:var(--green);color:#fff;padding:9px 18px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
@@ -43,7 +44,7 @@ button.primary{background:var(--green);border-color:var(--green);color:#fff;padd
 .metrics{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;grid-template-columns:repeat(3,1fr)}
 @media(max-width:760px){.metrics{grid-template-columns:repeat(2,1fr)}}
 .metric{background:var(--card);padding:16px 18px} .metric .v{font-size:24px;font-weight:620;letter-spacing:-.02em} .metric .k{font-size:13px;color:var(--muted)} .metric .s{font-size:12px;color:var(--muted)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
 .card h4{margin:0 0 4px;font-size:15px} .card p{margin:4px 0;font-size:14px}
 .tbl{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:10px}
 table{border-collapse:collapse;width:100%;font-size:13.5px} th,td{border-bottom:1px solid #efece5;padding:9px 12px;text-align:left;vertical-align:top} tr:last-child td{border-bottom:0}
@@ -65,7 +66,7 @@ pre{white-space:pre-wrap;word-break:break-word;font-size:12.5px;background:#f6f4
 .tabs button.on{background:var(--soft);border-color:var(--green2);color:var(--green)}
 .layer{border-top:3px solid var(--green)} .layer.e{border-top-color:#5a6f8f} .layer.b{border-top-color:#8a6a3a}
 .kv{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;font-size:13.5px} .kv dt{color:var(--muted)} .kv dd{margin:0;word-break:break-all}
-section{margin-bottom:44px} footer{border-top:1px solid var(--line);padding-top:16px;margin-top:40px}
+section{margin-bottom:44px} .qa{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))} .qa a{display:block;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;color:var(--ink)} .qa a:hover{text-decoration:none;border-color:#c9c6bd} .qa b{display:block;margin-bottom:3px} .back{font-size:13px;color:var(--muted)} footer{border-top:1px solid var(--line);padding-top:16px;margin-top:40px}
 `;
 
 const Tag = ({ t, kind }: { t: string; kind: "ok" | "bad" | "mid" | "grey" }) => <span className={`tag ${kind}`}>{t}</span>;
@@ -76,7 +77,7 @@ const producerTag = (p?: string) => (String(p ?? "").includes("mock") ? <Tag t="
 const ROUTES = [["overview", "Overview"], ["obligations", "Obligations"], ["financing", "Financing"], ["agents", "Agents"], ["governance", "Governance"], ["lab", "Live Lab"], ["explorer", "Explorer"]] as const;
 type Route = (typeof ROUTES)[number][0];
 const useRoute = (): Route => {
-  const get = () => (ROUTES.find(([k]) => `#/${k}` === location.hash)?.[0] ?? "overview") as Route;
+  const get = () => (ROUTES.find(([k]) => `#/app/${k}` === location.hash)?.[0] ?? "overview") as Route;
   const [r, setR] = useState<Route>(get);
   useEffect(() => { const f = () => { setR(get()); window.scrollTo(0, 0); }; addEventListener("hashchange", f); return () => removeEventListener("hashchange", f); }, []);
   return r;
@@ -111,6 +112,12 @@ function Disclosure() {
       Cross-chain linkage (Sepolia ↔ Hedera) is by signed messages and hashes, not a bridge.
     </div>
   );
+}
+
+function Root() {
+  const [h, setH] = useState(location.hash);
+  useEffect(() => { const f = () => { setH(location.hash); if (location.hash === "#/" || location.hash === "") window.scrollTo(0, 0); }; addEventListener("hashchange", f); return () => removeEventListener("hashchange", f); }, []);
+  return h.startsWith("#/app") ? <App /> : <Landing />;
 }
 
 function App() {
@@ -220,22 +227,16 @@ function App() {
   if (route === "overview") body = (
     <>
       <section>
-        <div className="muted">accepted. · testnet</div>
-        <h1>Every obligation.<br />Verified, financed, settled.</h1>
-        <p className="lead">The financial trust layer for businesses and autonomous agents. Turn commercial commitments into verifiable obligations, unlock working capital and automate settlement under governed financial authority.</p>
-        <div className="row" style={{ margin: "18px 0 8px" }}>
-          <a className="btn" href="#/obligations">Explore obligations</a>
-          <a className="btn ghost" href="#/lab">Run live demo</a>
+        <h2>Overview</h2>
+        <p className="sub">What is happening across Accepted right now. Every figure is read live from Hedera testnet; nothing here is stored or estimated.</p>
+        <div className="qa">
+          <a href="#/app/lab"><b>Create an obligation →</b><span className="muted">Submit an invoice or SLA claim and watch the agents decide.</span></a>
+          <a href="#/app/obligations"><b>Browse obligations →</b><span className="muted">Every obligation, its evidence and its timeline.</span></a>
+          <a href="#/app/financing"><b>See why agents decided →</b><span className="muted">Decision memos, Challenger objections, liquidity.</span></a>
         </div>
-        <div className="muted">Powered by Hedera, ENSv2 and Bloxchain.</div>
-      </section>
-      <section className="grid">
-        <div className="card"><h4>Accepted Verify</h4><p className="muted">Establish trust</p><p>Evidence, three-way match and signed counterparty acceptance on HCS.</p></div>
-        <div className="card"><h4>Accepted Finance</h4><p className="muted">Unlock capital</p><p>An LLM underwriter, a Challenger and a financial-authority contract decide and advance capital.</p></div>
-        <div className="card"><h4>Accepted Collect</h4><p className="muted">Settle obligations</p><p>HIP-1215 scheduled settlement with late fees, on the due date, without a keeper.</p></div>
       </section>
       <section>
-        <h2>Live state</h2>
+        <h3>Live state</h3>
         <p className="sub">Read now from the Hedera mirror node and the deployed contracts. {status}.</p>
         <div className="metrics">
           <div className="metric"><div className="k">Total obligation value</div><div className="v">{entries ? tusd(totalValue) : "…"}</div><div className="s">tUSD across {rows.length} obligations</div></div>
@@ -253,7 +254,7 @@ function App() {
       <section>
         <h3>Recent obligation activity</h3>
         <ObligationTable limit={6} />
-        <p><a href="#/obligations">All obligations →</a></p>
+        <p><a href="#/app/obligations">All obligations →</a></p>
         <h3>Agent activity</h3>
         <div className="grid">
           <div className="card"><h4>{memos.length} decision memos</h4><p className="muted">{Object.entries(decisions).map(([k, v]) => `${k} ${v}`).join(" · ")}</p><p className="muted">{liveCount} live LLM · {memos.length - liveCount} mock replay</p></div>
@@ -405,7 +406,7 @@ function App() {
         <tr><td>Agent-signed (spoofed) payout change</td><td><Tag t="rejected on-chain" kind="bad" /> SignerNotAuthorized</td><td><a href={sepTx("0x50cd1c24e54c66514d654b22c6f33a0ffa96fa1c686e77028ede5fbad1531d54")} {...ext}>0x50cd1c24…1d54</a></td></tr>
         <tr><td>Owner-signed payout rotation</td><td><Tag t="allowed" kind="ok" /></td><td><a href={sepTx("0x3db265603dc0a2e2960d0a998a0bb5d0279128a0ce01554b5d9ad1909631bfe6")} {...ext}>0x3db26560…bfe6</a></td></tr>
         <tr><td>Owner-signed restore</td><td><Tag t="allowed" kind="ok" /></td><td><a href={sepTx("0x22186daadaeb932fef942b9a76b0b20f6ec2b792f359714a6bdb51ccce468bc4")} {...ext}>0x22186daa…68bc4</a></td></tr>
-        <tr><td>Prompt-injected memo asking for a larger advance</td><td><Tag t="blocked" kind="bad" /> by the financial authority</td><td><a href="#/lab">try it in the Live Lab</a></td></tr>
+        <tr><td>Prompt-injected memo asking for a larger advance</td><td><Tag t="blocked" kind="bad" /> by the financial authority</td><td><a href="#/app/lab">try it in the Live Lab</a></td></tr>
         <tr><td>Second lender pledging the same obligation</td><td><Tag t="reverted" kind="bad" /> AlreadyPledged</td><td><a href={hashscanTx("0x87217e29995f4def749b61a4b23436883bb1906364a85b8e71d979f6dc66f884")} {...ext}>0x87217e29…f884</a></td></tr>
       </tbody></table></div>
       <p className="muted">While the ENS payout record differs from the registry snapshot, the Challenger raises a hard "payout mismatch" objection and the underwriter does not finance.</p>
@@ -471,9 +472,9 @@ function App() {
       <style>{css}</style>
       <header className="top">
         <div className="bar">
-          <a className="logo" href="#/overview">accepted<span>.</span></a>
-          <nav className="links">{ROUTES.map(([k, l]) => <a key={k} href={`#/${k}`} className={route === k ? "on" : ""}>{l}</a>)}</nav>
-          <span className="net">Hedera · Sepolia testnet</span>
+          <a className="logo" href="#/">accepted<span>.</span></a>
+          <nav className="links">{ROUTES.map(([k, l]) => <a key={k} href={`#/app/${k}`} className={route === k ? "on" : ""}>{l}</a>)}</nav>
+          <a className="net" href="#/">← About Accepted</a>
         </div>
       </header>
       <main>
@@ -484,4 +485,4 @@ function App() {
   );
 }
 
-createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>);
+createRoot(document.getElementById("root")!).render(<StrictMode><Root /></StrictMode>);
