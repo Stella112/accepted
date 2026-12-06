@@ -3,6 +3,7 @@
 import { StrictMode, useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import type { Hex } from "viem";
+import { TryIt } from "./try.tsx";
 import { cfg, collectionStatus, hashscanContract, hashscanTopic, hashscanTx, mirrorMsg, readAll, topics, tusd, type Entry } from "./data.ts";
 
 type Row = {
@@ -24,6 +25,13 @@ th{background:#f3f3f3;font-weight:600} a{color:#0b57d0;text-decoration:none} a:h
 .ok{background:#e3f4e8;color:#17663a}.bad{background:#fde7e7;color:#a3261f}.mid{background:#fff1d6;color:#8a5800}.grey{background:#eee;color:#555}
 details summary{cursor:pointer} pre{white-space:pre-wrap;word-break:break-word;font-size:12px;background:#f6f6f6;padding:8px;border-radius:4px;margin:6px 0}
 button{font:inherit;padding:5px 12px;border:1px solid #ccc;background:#fff;border-radius:5px;cursor:pointer}
+button:disabled{opacity:.5;cursor:default} button.primary{background:#0b57d0;color:#fff;border-color:#0b57d0;padding:8px 18px}
+.try{background:#fff;border:1px solid #dbe4f5;border-radius:8px;padding:4px 18px 14px;margin:18px 0}
+.presets{display:flex;flex-wrap:wrap;gap:6px}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 14px;margin:8px 0}
+.form label{display:flex;flex-direction:column;font-size:13px;gap:3px} .form .wide{grid-column:1/-1}
+.form input,.form select,.form textarea{font:inherit;font-size:16px;padding:6px 8px;border:1px solid #ccc;border-radius:5px} .form textarea{min-height:56px}
+.job pre{max-height:260px;overflow:auto}
 `;
 
 const Tag = ({ t, kind }: { t: string; kind: "ok" | "bad" | "mid" | "grey" }) => <span className={`tag ${kind}`}>{t}</span>;
@@ -103,6 +111,8 @@ function App() {
         <button onClick={load}>Refresh</button>{" "}
         {entries ? <span className="muted">{entries.length} signed messages read; {badSig === 0 ? "all signatures valid" : `${badSig} invalid or unsigned (shown flagged)`}</span> : err ? <span className="tag bad">{err}</span> : <span className="muted">loading…</span>}
       </p>
+
+      <TryIt onDone={load} />
 
       <h2>Invoices</h2>
       <table>

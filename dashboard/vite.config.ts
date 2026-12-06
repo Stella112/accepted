@@ -6,5 +6,5 @@ import react from "@vitejs/plugin-react";
 export default defineConfig({
   root: __dirname,
   plugins: [react()],
-  server: { port: 5173, fs: { allow: [".."] } },
+  server: { port: 5173, fs: { allow: [".."] }, proxy: { "/api": "http://127.0.0.1:8410", "/verify": "http://127.0.0.1:8411" } },
 });
