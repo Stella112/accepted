@@ -107,3 +107,4 @@
 | P11 x402 on v4: unpaid /verify 402; competing lender paid /verify (0.0.9185802@1796511565.604985685); underwriter paid /risk (0.0.9185802@1796511578.781954381); ledger seq 39, 40; settle pass booked spreads + RUNWAY LOW (15.0 HBAR) seq 51; underwriter topped up 30 HBAR afterwards | VERIFIED | logs; topup 0.0.10483052@1796511820.872223452 |
 | P11 fresh clone at 73df4e2: npm ci, forge 75/75, vitest 45/45, typecheck (agents + dashboard), dashboard build | VERIFIED | clone in scratchpad |
 | P11 dashboard: fixed collection status for invoices armed on retired Collections (showed "not armed"); after fix 35/35 funded invoices show collected | VERIFIED | commit 73df4e2; browser check |
+| P12 dashboard hosted at https://accepted.38-49-209-149.sslip.io (Caddy static site on the builder's VPS, Caddyfile backed up first); loads 43/43 funded invoices as collected, no RPC errors | VERIFIED | curl 200; browser check |

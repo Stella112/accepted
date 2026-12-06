@@ -19,6 +19,9 @@ Accepted makes **the buyer's signed acceptance** the trust anchor, makes the age
 
 > Nothing here is presented as fact unless it is VERIFIED in [docs/TRUTH.md](docs/TRUTH.md) with a tx hash or command output. Everything simulated is labelled; see "Real vs simulated" below.
 
+
+**Live dashboard (read-only, testnet data read in your browser):** https://accepted.38-49-209-149.sslip.io
+
 ## Why two chains
 
 The flow works best this way because each step has a native primitive:
