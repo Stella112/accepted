@@ -291,6 +291,7 @@ function App() {
         <div className="muted">Start here</div>
         <h2 style={{ fontSize: 30, letterSpacing: "-.02em" }}>Test Accepted in six steps</h2>
         <p className="sub">AI agents that check, finance and collect invoices, with the buyer's signed acceptance as the trust anchor. Everything below runs on Hedera testnet and Sepolia; all parties are builder-run demo agents.</p>
+        <div className="note" style={{ marginTop: 14 }}><b>No wallet needed.</b> The demo organisations' agents hold their own testnet keys on the server and sign every transaction themselves, the way autonomous agents would. You set the terms and press a button; every result links to HashScan or Etherscan so you can check it. (Paying the agent over x402 is the one step that uses your own Hedera testnet account: <code>GET /verify/&lt;obligationId&gt;</code>.)</div>
         <div className="tour">
           {TOUR.map((s) => <a key={s.n} href={s.href}><span className="n">{s.n}</span><b>{s.t}</b><span className="muted">{s.d}</span><span className="go">{s.cta} →</span></a>)}
         </div>
@@ -601,7 +602,7 @@ function App() {
   if (route === "lab") body = (
     <section>
       <h2>Live Lab</h2>
-      <p className="sub">The test bench: presets for fraud and edge cases (inflated invoice, prompt injection, urgency pricing, big invoice, SLA). For the normal product flow use <a href="#/app/owed">Owed to me</a>.</p>
+      <p className="sub">The test bench: presets for fraud and edge cases (inflated invoice, prompt injection, urgency pricing, big invoice, SLA). For the normal product flow use <a href="#/app/owed">Owed to me</a>. <b>No wallet needed:</b> the demo agents sign with their own testnet keys; you only choose the terms.</p>
       <Explain>
         <b>How:</b> pick an example below (or change the numbers), then press <b>Create an obligation</b>. In about 1–3 minutes you'll see each agent do its job, live.
         <ul><li><b>Clean invoice</b>: everything matches, so expect it to be paid early.</li>

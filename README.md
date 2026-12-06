@@ -53,7 +53,7 @@ Every step leaves evidence on Hedera Consensus Service: the invoice, the accepta
 
 ## Try it in 2 minutes
 
-Open **https://accepted.38-49-209-149.sslip.io** and click **Start the guided test**. The top bar is the same path: Start here · Try it live · Obligations · AI decisions · Payout guard · ENS agents · Proof.
+Open **https://accepted.38-49-209-149.sslip.io** and click **Start the guided test**. **No wallet needed:** the demo organisations' agents hold their own testnet keys on the server and sign every transaction themselves (that is the point of autonomous agents). You choose the terms; every result links to HashScan or Etherscan. The top bar is the same path: Start here · Try it live · Obligations · AI decisions · Payout guard · ENS agents · Proof.
 
 - **Just looking?** Go to *Obligations* and click any bill to read its story, then to *Finance* to read the AI memos (look for "second AI disagreed").
 - **Want to test it?** Go to *Try it live* and submit your own invoice, or pick a preset: clean, inflated vs PO, urgent, prompt injection or a big invoice. The real agents handle it on Hedera testnet. All parties are builder-run demo agents; you set the terms. Face value is capped at 30,000 tUSD, and one run happens at a time. Runs stop automatically if the agent's HBAR runs low.
