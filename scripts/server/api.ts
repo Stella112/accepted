@@ -12,7 +12,7 @@ import { randomBytes } from "node:crypto";
 import { format } from "node:util";
 import { need } from "../phase0/env.js";
 import { wallet } from "../deploy/common.js";
-import { parseTryInput, runInvoice, type TryInput, type TryResult } from "../../agents/lib/flow.js";
+import { parseSlaInput, parseTryInput, runInvoice, runSla, type SlaInput, type TryInput, type TryResult } from "../../agents/lib/flow.js";
 import { accountIdOf, startPaidServer, type Settlement } from "../../agents/lib/x402.js";
 import { verifyRoute } from "../../agents/underwriter/server.js";
 import { recordLedger } from "../../agents/lib/ledger.js";
@@ -23,7 +23,7 @@ const envInt = (k: string, d: number) => Number((process.env[k] ?? "").split("#"
 const API_PORT = envInt("API_PORT", 8410), VERIFY_PORT = envInt("VERIFY_PORT", 8411);
 const PER_IP_HOUR = envInt("TRY_PER_IP_HOUR", 3), PER_DAY = envInt("TRY_PER_DAY", 25), QUEUE_MAX = 5, LOG_MAX = 200;
 
-type Job = { id: string; status: "queued" | "running" | "done" | "failed"; input: TryInput; log: string[]; result?: TryResult; error?: string; createdAt: number };
+type Job = { id: string; status: "queued" | "running" | "done" | "failed"; input: TryInput | SlaInput; log: string[]; result?: TryResult; error?: string; createdAt: number };
 const jobs = new Map<string, Job>();
 const queue: Job[] = [];
 const byIp = new Map<string, number[]>();
@@ -43,7 +43,7 @@ async function pump() {
   const orig = console.log;
   console.log = (...a: unknown[]) => { orig(...a); const line = format(...a); if (job.log.length < LOG_MAX) job.log.push(line); };
   try {
-    job.result = await runInvoice(job.input, job.id);
+    job.result = "kind" in job.input ? await runSla(job.input, job.id) : await runInvoice(job.input, job.id);
     job.status = "done";
   } catch (e) {
     job.error = (e as Error).message.split("\n")[0].slice(0, 300);
@@ -76,7 +76,8 @@ createServer(async (req, res) => {
       return send(res, 200, { id: job.id, status: job.status, position: job.status === "queued" ? queue.indexOf(job) + 1 : 0, input: job.input, log: job.log, result: job.result, error: job.error });
     }
     if (req.method === "POST" && url.pathname === "/api/try") {
-      const input = parseTryInput(JSON.parse((await readBody(req)) || "{}"));
+      const raw = JSON.parse((await readBody(req)) || "{}") as { kind?: string };
+      const input = raw.kind === "sla" ? parseSlaInput(raw) : parseTryInput(raw);
       if (typeof input === "string") return send(res, 400, { error: input });
       const d = new Date().toISOString().slice(0, 10);
       if (d !== today) { today = d; todayCount = 0; }

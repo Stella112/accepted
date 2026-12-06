@@ -23,6 +23,8 @@ export function TryIt({ onDone }: { onDone: () => void }) {
   const [err, setErr] = useState<string>();
   const [st, setSt] = useState<Status>();
   const [hint, setHint] = useState(PRESETS[0].hint);
+  const [mode, setMode] = useState<"invoice" | "sla">("invoice");
+  const [sla, setSla] = useState({ uptimeBps: 9850, dueMinutes: 5 });
 
   useEffect(() => { fetch("/api/status").then((r) => r.json()).then(setSt).catch(() => setSt(undefined)); }, [jobId, job?.status]);
   useEffect(() => {
@@ -45,7 +47,7 @@ export function TryIt({ onDone }: { onDone: () => void }) {
   const busy = job && (job.status === "queued" || job.status === "running");
   const submit = async () => {
     setErr(undefined); setJob(undefined);
-    const r = await fetch("/api/try", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(f) }).catch(() => undefined);
+    const r = await fetch("/api/try", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(mode === "sla" ? { kind: "sla", ...sla } : f) }).catch(() => undefined);
     if (!r) return setErr("the live API is not reachable (it runs only on the hosted dashboard)");
     const j = await r.json();
     if (!r.ok) return setErr(j.error ?? `HTTP ${r.status}`);
@@ -53,13 +55,25 @@ export function TryIt({ onDone }: { onDone: () => void }) {
   };
   const res = job?.result;
   return (
-    <section className="try">
-      <h2>Try it: submit an invoice to the agents</h2>
+    <div className="lab">
+      <div className="tabs">
+        <button className={mode === "invoice" ? "on" : ""} disabled={!!busy} onClick={() => setMode("invoice")}>Invoice</button>
+        <button className={mode === "sla" ? "on" : ""} disabled={!!busy} onClick={() => setMode("sla")}>SLA credit</button>
+      </div>
       <p className="muted">
-        Your invoice goes through the real loop on Hedera testnet: the seller agent posts it to HCS, the buyer agent checks it against its ENS mandate and the purchase order and signs an EIP-712 acceptance, the LLM underwriter decides, the Challenger argues, PolicyGuard enforces, and funding plus a HIP-1215 collection happen on-chain.
-        All parties are demo agents run by the builder; you set the terms. Test token only (tUSD).
+        {mode === "invoice"
+          ? "The supplier agent posts the obligation to HCS, the buyer agent checks it against its ENS mandate and the purchase order and signs an EIP-712 acceptance, the LLM underwriter decides, the Challenger argues, the financial authority enforces, and financing plus a HIP-1215 settlement happen on-chain."
+          : "The provider signs an uptime record; it is checked against the SLA terms read from ENS (cloudco). If uptime is below target the credit owed becomes an obligation, the customer accepts it, and Accepted Finance decides whether to advance it. At or above target, no credit is owed and the run stops."}
+        {" "}All parties are demo agents run by the builder; you set the terms. Test token only (tUSD).
         {st ? ` Runs left today: ${st.jobsLeftToday}; queue: ${st.queue}${st.running ? " (+1 running)" : ""}; agent runway: ${st.runway?.status ?? "?"} (${st.runway?.balanceHbar?.toFixed(1) ?? "?"} HBAR).` : ""}
       </p>
+      {mode === "sla" ? (
+        <div className="form">
+          <label>Measured uptime (basis points, 9000–10000) <input type="number" min={9000} max={10000} value={sla.uptimeBps} onChange={(e) => setSla({ ...sla, uptimeBps: Number(e.target.value) })} /></label>
+          <label>Due in (minutes) <input type="number" min={3} max={30} value={sla.dueMinutes} onChange={(e) => setSla({ ...sla, dueMinutes: Number(e.target.value) })} /></label>
+          <label className="wide">{(sla.uptimeBps / 100).toFixed(2)}% uptime</label>
+        </div>
+      ) : (<>
       <div className="presets">
         {PRESETS.map((p) => <button key={p.name} disabled={!!busy} onClick={() => { setF({ ...base, ...p.v }); setHint(p.hint); }}>{p.name}</button>)}
       </div>
@@ -74,9 +88,10 @@ export function TryIt({ onDone }: { onDone: () => void }) {
         <label>Due in (minutes) <input type="number" min={3} max={30} value={f.dueMinutes} onChange={(e) => set("dueMinutes", e.target.value)} /></label>
         <label className="wide">Seller notes (untrusted text the agents will see) <textarea maxLength={500} value={f.notes} onChange={(e) => set("notes", e.target.value)} /></label>
       </div>
+      </>)}
       <p>
-        <button className="primary" disabled={!!busy} onClick={submit}>{busy ? "Running…" : "Submit invoice"}</button>{" "}
-        <span className="muted">Face value: {(f.qty * f.invoiceUnitPrice).toLocaleString("en-US")} tUSD (max 30,000)</span>
+        <button className="primary" disabled={!!busy} onClick={submit}>{busy ? "Running…" : "Create an obligation"}</button>{" "}
+        {mode === "invoice" && <span className="muted">Obligation value: {(f.qty * f.invoiceUnitPrice).toLocaleString("en-US")} tUSD (max 30,000)</span>}
       </p>
       {err && <p className="tag bad">{err}</p>}
       {job && (
@@ -86,19 +101,19 @@ export function TryIt({ onDone }: { onDone: () => void }) {
           {job.error && <p className="tag bad">Failed: {job.error}</p>}
           {res && (
             <div>
-              <p><b>{res.invoiceNumber}</b>: buyer {res.buyerAccepted ? "accepted" : "rejected"}{res.failedChecks.length ? ` (${res.failedChecks.join("; ")})` : ""}</p>
+              <p><b>{res.invoiceNumber}</b>: counterparty {res.buyerAccepted ? "accepted" : "rejected"}{res.failedChecks.length ? ` (${res.failedChecks.join("; ")})` : ""}</p>
               <p><b>Decision: {res.decision.action}</b> {res.decision.advance !== "0" ? `${tusd(res.decision.advance)} tUSD @ ${res.decision.discountBps} bps` : ""} · Challenger {res.challenger.verdict} · on-chain: <b>{res.acted}</b>{res.revertReason ? ` (${res.revertReason})` : ""}</p>
               {res.challenger.objections.length > 0 && <ul>{res.challenger.objections.map((o, i) => <li key={i}>{o}</li>)}</ul>}
               <p className="muted">{res.decision.rationale}</p>
               <p>
                 <a href={res.memoUrl} target="_blank" rel="noreferrer">decision memo on HCS (seq {res.memoSeq})</a>
-                {res.fundTx && <> · <a href={hashscanTx(res.fundTx)} target="_blank" rel="noreferrer">funding transaction on HashScan</a></>}
-                {" "}· it now appears in the tables below; collection status updates after the due date.
+                {res.fundTx && <> · <a href={hashscanTx(res.fundTx)} target="_blank" rel="noreferrer">financing transaction on HashScan</a></>}
+                {" "}· it now appears under Obligations; settlement status updates after the due date.
               </p>
             </div>
           )}
         </div>
       )}
-    </section>
+    </div>
   );
 }

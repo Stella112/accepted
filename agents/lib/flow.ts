@@ -107,3 +107,65 @@ export async function runInvoice(input: TryInput, jobId: string): Promise<TryRes
     acted: r.acted, revertReason: r.revertReason, fundTx: r.fundTx, memoSeq: r.memoPub.seq, memoUrl: r.memoPub.mirrorUrl, escrowTx,
   };
 }
+
+// ---------------------------------------------------------------- SLA credit (second obligation type)
+// Same steps as scripts/demo/sla-credit.ts (tested live twice): ENS terms -> provider-signed uptime record (EIP-712)
+// -> customer agent computes the credit -> same registry / acceptance / underwriter / HIP-1215 collection.
+import { wallet } from "../../scripts/deploy/common.js";
+import { signAndPublish } from "./hcs.js";
+import { readSlaTerms, slaCredit, uptimeDomain, uptimeTypes, verifyUptime, type UptimeRecord } from "./sla.js";
+
+export type SlaInput = { kind: "sla"; uptimeBps: number; dueMinutes: number };
+export function parseSlaInput(x: unknown): SlaInput | string {
+  const o = (x ?? {}) as Record<string, unknown>;
+  const u = Number(o.uptimeBps), due = Number(o.dueMinutes ?? 5);
+  if (!Number.isInteger(u) || u < 9000 || u > 10000) return "uptimeBps must be an integer 9000-10000 (90.00%-100.00%)";
+  if (!Number.isInteger(due) || due < LIMITS.due[0] || due > LIMITS.due[1]) return `dueMinutes must be ${LIMITS.due.join("-")}`;
+  return { kind: "sla", uptimeBps: u, dueMinutes: due };
+}
+
+export async function runSla(input: SlaInput, jobId: string): Promise<TryResult> {
+  const { seller: customer, buyer: provider, uw } = getAgents();
+  const PROVIDER = "cloudco", CUSTOMER = "sunrise-supplier";
+  const { terms, source } = await readSlaTerms(PROVIDER);
+  console.log(`terms from ${source}: target ${(terms.targetBps / 100).toFixed(2)}% uptime, monthly fee ${Number(terms.monthlyFee) / 1e6} tUSD`);
+  const rec: UptimeRecord = { provider: PROVIDER, customer: CUSTOMER, period: `2026-11-WEB-${jobId}`, uptimeBps: input.uptimeBps };
+  const pw = wallet("AGENT_PK_BUYER");
+  const sig = await pw.signTypedData({ domain: uptimeDomain, types: uptimeTypes, primaryType: "UptimeRecord", message: rec });
+  const up = await signAndPublish(pw.account, "provider", "acceptance", "SLA_UPTIME_RECORD", { ...rec, sig });
+  console.log(`provider: signed uptime record ${(rec.uptimeBps / 100).toFixed(2)}% -> HCS seq ${up.seq}`);
+  const sigOk = await verifyUptime(rec, sig, terms.providerSigner as Hex);
+  const c = slaCredit(terms, rec.uptimeBps);
+  console.log(`customer agent: signature ${sigOk ? "valid" : "INVALID"}; credit owed ${Number(c.credit) / 1e6} tUSD (${c.reason})`);
+  if (!sigOk) throw new Error("provider signature invalid");
+  if (c.credit === 0n) throw new Error(`no credit owed: ${c.reason}. Nothing to claim (try an uptime below ${(terms.targetBps / 100).toFixed(2)}%)`);
+  const po: PurchaseOrder = { poNumber: `SLA-WEB-${jobId}`, buyerOrg: PROVIDER, supplierOrg: CUSTOMER, currency: "tUSD", lines: [{ line: 1, sku: `SLA-CREDIT-${rec.period}`, qty: 1, unitPrice: c.credit.toString() }] };
+  await provider.registerPo(po);
+  const receipt = await provider.signReceipt({ receiptId: `UPTIME-${rec.period}`, poNumber: po.poNumber, line: 1, qtyReceived: 1, receivedAt: new Date().toISOString() });
+  const now = Number((await publicClient.getBlock()).timestamp);
+  const inv: Invoice = {
+    invoiceNumber: `CLAIM-WEB-${jobId}`, poNumber: po.poNumber, buyerOrg: PROVIDER, supplierOrg: CUSTOMER, currency: "tUSD",
+    lines: [{ line: 1, qty: 1, unitPrice: c.credit.toString() }], amount: c.credit.toString(),
+    issueDate: new Date().toISOString().slice(0, 10), dueDate: new Date((now + input.dueMinutes * 60) * 1000).toISOString(),
+    receiptIds: [receipt.receiptId], version: 1, maxDiscountBps: 300, category: "sla-credit",
+    notes: `SLA credit claim: uptime record HCS seq ${up.seq}, ${c.reason}, terms ${source}`,
+  };
+  const { id } = await customer.issue(inv);
+  const review = await provider.review(id, inv, po, [receipt]);
+  await waitForSeq(review.hcs.topicId, review.hcs.seq);
+  const failed = review.match.checks.filter((x) => !x.ok).map((x) => `${x.name}: ${x.detail}`);
+  console.log(`provider: ${review.match.ok ? "ACCEPTED the claim (EIP-712)" : "REJECTED"}`);
+  console.log("underwriter: deciding whether to advance the credit early...");
+  const r = await uw.decide(id, { seller: customer, invoice: inv, scenario: `web-${jobId}` });
+  let escrowTx: Hex | undefined;
+  if (r.acted === "FUNDED") {
+    escrowTx = await provider.depositEscrow(PROVIDER, c.credit);
+    console.log(`provider: escrowed the credit; HIP-1215 collection fires in ~${input.dueMinutes} min`);
+  }
+  return {
+    obligationId: id, invoiceNumber: inv.invoiceNumber, buyerAccepted: review.match.ok, failedChecks: failed,
+    decision: { action: r.memo.chosen.action, advance: r.memo.chosen.advance, discountBps: r.memo.chosen.discountBps, rationale: r.memo.rationale },
+    challenger: { verdict: r.challenge.verdict, objections: r.challenge.objections },
+    acted: r.acted, revertReason: r.revertReason, fundTx: r.fundTx, memoSeq: r.memoPub.seq, memoUrl: r.memoPub.mirrorUrl, escrowTx,
+  };
+}

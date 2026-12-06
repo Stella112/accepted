@@ -75,3 +75,30 @@ export const hashscanContract = (a: string) => `https://hashscan.io/testnet/cont
 export const hashscanTopic = (t: string) => `https://hashscan.io/testnet/topic/${t}`;
 export const mirrorMsg = (t: string, seq: number) => `${MIRROR}/api/v1/topics/${t}/messages/${seq}`;
 export const tusd = (v: unknown) => (v === undefined || v === null || v === "" ? "" : (Number(BigInt(String(v))) / 1e6).toLocaleString("en-US", { maximumFractionDigits: 2 }));
+
+// Live financing state of the CURRENT underwriter and competing-lender pools (v4 contracts).
+const poolAbi = parseAbi([
+  "function cash() view returns (uint256)",
+  "function totalDiscountEarned() view returns (uint256)",
+  "function totalLateFeesEarned() view returns (uint256)",
+  "function totalEarlyDiscountGiven() view returns (uint256)",
+]);
+const guardAbi = parseAbi([
+  "function outstanding() view returns (uint256)",
+  "function defaultGroupCap() view returns (uint256)",
+  "function reserveBps() view returns (uint16)",
+  "function ownerThreshold() view returns (uint256)",
+  "function agentLimit(address) view returns (uint256)",
+  "function exposure(bytes32) view returns (uint256)",
+]);
+export type PoolState = { cash: bigint; outstanding: bigint; discountEarned: bigint; lateFees: bigint; earlyGiven: bigint; groupCap: bigint; reserveBps: number; ownerThreshold: bigint; agentLimit: bigint };
+export async function readPool(which: "underwriter" | "competing-lender"): Promise<PoolState> {
+  const p = cfg.phase2!.pools[which] as { pool: Hex; guard: Hex; agent: Hex };
+  const r = <T,>(address: Hex, abi: typeof poolAbi | typeof guardAbi, functionName: string, args: unknown[] = []) => client.readContract({ address, abi, functionName, args } as never) as Promise<T>;
+  const [cash, discountEarned, lateFees, earlyGiven, outstanding, groupCap, reserveBps, ownerThreshold, agentLimit] = await Promise.all([
+    r<bigint>(p.pool, poolAbi, "cash"), r<bigint>(p.pool, poolAbi, "totalDiscountEarned"), r<bigint>(p.pool, poolAbi, "totalLateFeesEarned"),
+    r<bigint>(p.pool, poolAbi, "totalEarlyDiscountGiven"), r<bigint>(p.guard, guardAbi, "outstanding"), r<bigint>(p.guard, guardAbi, "defaultGroupCap"),
+    r<number>(p.guard, guardAbi, "reserveBps"), r<bigint>(p.guard, guardAbi, "ownerThreshold"), r<bigint>(p.guard, guardAbi, "agentLimit", [p.agent]),
+  ]);
+  return { cash, outstanding, discountEarned, lateFees, earlyGiven, groupCap, reserveBps: Number(reserveBps), ownerThreshold, agentLimit };
+}
